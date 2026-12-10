@@ -15,7 +15,7 @@ public sealed class ClientActivityService(TaskFlowDbContext db, ICurrentUserServ
         "ContactCreated", "ContactUpdated", "ContactDeleted"
     };
 
-    public async Task RecordAsync(Guid workspaceId, Guid clientId, string action, CancellationToken cancellationToken)
+    public async Task AddAsync(Guid workspaceId, Guid clientId, string action, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not Guid actorId ||
             currentUser.WorkspaceId != workspaceId)
@@ -24,9 +24,10 @@ public sealed class ClientActivityService(TaskFlowDbContext db, ICurrentUserServ
         if (!AllowedActions.Contains(action))
             throw new ArgumentException("Unsupported client activity action.", nameof(action));
 
-        var belongsToWorkspace = await db.Clients.AnyAsync(
+        var clientIsTracked = db.Clients.Local.Any(x => x.Id == clientId && x.WorkspaceId == workspaceId);
+        var clientExists = clientIsTracked || await db.Clients.AnyAsync(
             x => x.Id == clientId && x.WorkspaceId == workspaceId, cancellationToken);
-        if (!belongsToWorkspace)
+        if (!clientExists)
             throw new InvalidOperationException("Client was not found in the authorized workspace.");
 
         db.Set<ClientActivityEvent>().Add(new ClientActivityEvent
@@ -38,6 +39,7 @@ public sealed class ClientActivityService(TaskFlowDbContext db, ICurrentUserServ
             MetadataJson = JsonSerializer.Serialize(new { source = "client-module" }),
             OccurredAtUtc = DateTime.UtcNow
         });
-        await db.SaveChangesAsync(cancellationToken);
+        // Intentionally do not call SaveChanges here. The owning mutation service
+        // persists the business change and audit event together in one SaveChanges.
     }
 }

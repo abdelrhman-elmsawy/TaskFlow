@@ -5,14 +5,14 @@ using TaskFlow.Api.Modules.Clients.Entities;
 
 namespace TaskFlow.Api.Modules.Clients.Services;
 
-public sealed class ClientContactService(TaskFlowDbContext db) : IClientContactService
+public sealed class ClientContactService(TaskFlowDbContext db, IClientActivityService activity) : IClientContactService
 {
     public async Task<IReadOnlyList<ClientContactResponse>?> ListAsync(Guid workspaceId, Guid clientId, CancellationToken ct)
     {
         if (!await db.Clients.AnyAsync(x => x.Id == clientId && x.WorkspaceId == workspaceId, ct)) return null;
         return await db.Set<ClientContact>().AsNoTracking()
             .Where(x => x.ClientId == clientId)
-            .OrderByDescending(x => x.IsPrimary).ThenBy(x => x.Name)
+            .OrderByDescending(x => x.IsPrimary).ThenBy(x => x.Name).ThenBy(x => x.Id)
             .Select(x => ToResponse(x)).ToListAsync(ct);
     }
 
@@ -34,6 +34,7 @@ public sealed class ClientContactService(TaskFlowDbContext db) : IClientContactS
         if (contact.IsPrimary)
             await ClearPrimaryAsync(clientId, ct);
         db.Add(contact);
+        await activity.AddAsync(workspaceId, clientId, "ContactCreated", ct);
         await db.SaveChangesAsync(ct);
         return ToResponse(contact);
     }
@@ -53,6 +54,7 @@ public sealed class ClientContactService(TaskFlowDbContext db) : IClientContactS
         contact.JobTitle = Clean(request.JobTitle); contact.IsPrimary = request.IsPrimary;
         contact.UpdatedAtUtc = DateTime.UtcNow;
         if (contact.IsPrimary) await ClearPrimaryAsync(clientId, ct, contactId);
+        await activity.AddAsync(workspaceId, clientId, "ContactUpdated", ct);
         await db.SaveChangesAsync(ct);
         return ToResponse(contact);
     }
@@ -64,6 +66,7 @@ public sealed class ClientContactService(TaskFlowDbContext db) : IClientContactS
             db.Clients.Any(c => c.Id == clientId && c.WorkspaceId == workspaceId), ct);
         if (contact is null) return false;
         db.Remove(contact);
+        await activity.AddAsync(workspaceId, clientId, "ContactDeleted", ct);
         await db.SaveChangesAsync(ct);
         return true;
     }

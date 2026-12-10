@@ -43,7 +43,7 @@ public sealed class ClientContactMutationTests
         db.AddRange(first, second);
         await db.SaveChangesAsync();
 
-        var updated = await new ClientContactService(db).UpdateAsync(workspaceId, client.Id, second.Id,
+        var updated = await new ClientContactService(db, new NoOpClientActivityService()).UpdateAsync(workspaceId, client.Id, second.Id,
             new UpdateClientContactRequest("Second Updated", "second.updated@example.com", null, "Director", true),
             CancellationToken.None);
 
@@ -76,7 +76,7 @@ public sealed class ClientContactMutationTests
         db.Add(contact);
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db);
+        var service = new ClientContactService(db, new NoOpClientActivityService());
         Assert.False(await service.DeleteAsync(Guid.NewGuid(), client.Id, contact.Id, CancellationToken.None));
         Assert.True(await service.DeleteAsync(workspaceId, client.Id, contact.Id, CancellationToken.None));
         Assert.Empty(await db.Set<ClientContact>().ToListAsync());

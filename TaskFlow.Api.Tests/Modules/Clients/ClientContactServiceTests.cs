@@ -34,7 +34,7 @@ public sealed class ClientContactServiceTests
             NormalizedEmail = "PRIMARY@EXAMPLE.COM", IsPrimary = true, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db);
+        var service = new ClientContactService(db, new NoOpClientActivityService());
         var result = await service.ListAsync(Guid.NewGuid(), client.Id, CancellationToken.None);
         Assert.Null(result);
     }
@@ -50,7 +50,7 @@ public sealed class ClientContactServiceTests
             NormalizedEmail = "OLD@EXAMPLE.COM", IsPrimary = true, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db);
+        var service = new ClientContactService(db, new NoOpClientActivityService());
         var created = await service.CreateAsync(workspaceId, client.Id,
             new CreateClientContactRequest("New Primary", "new@example.com", null, "Director", true), CancellationToken.None);
 
@@ -71,8 +71,30 @@ public sealed class ClientContactServiceTests
             NormalizedEmail = "PERSON@EXAMPLE.COM", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db);
+        var service = new ClientContactService(db, new NoOpClientActivityService());
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(workspaceId, client.Id,
             new CreateClientContactRequest("Duplicate", "PERSON@example.com", null, null), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task CreateAsync_PersistsContactAndAuditEventTogether()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+        var activity = new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId));
+        var service = new ClientContactService(db, activity);
+
+        var contact = await service.CreateAsync(workspaceId, client.Id,
+            new CreateClientContactRequest("Contact", "contact@example.com", null, null), CancellationToken.None);
+        var audit = await db.ClientActivityEvents.SingleAsync();
+
+        Assert.NotNull(contact);
+        Assert.Equal(client.Id, audit.ClientId);
+        Assert.Equal(actorId, audit.ActorUserId);
+        Assert.Equal("ContactCreated", audit.Action);
     }
 }

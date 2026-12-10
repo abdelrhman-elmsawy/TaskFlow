@@ -38,8 +38,9 @@ public sealed class ClientServiceTests
             NewClient(Guid.NewGuid(), "Alpha Other", DateTime.UtcNow));
         await db.SaveChangesAsync();
 
-        var result = await new ClientService(db).ListAsync(
-            workspaceId, "alpha", "all", 0, 500, CancellationToken.None);
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var result = await service.ListAsync(workspaceId, "alpha", "all", 1, 100, CancellationToken.None);
 
         Assert.Equal(1, result.TotalCount);
         Assert.Equal(1, result.Page);
@@ -49,19 +50,55 @@ public sealed class ClientServiceTests
     }
 
     [Fact]
+    public async Task ListAsync_RejectsInvalidPagingAndExcessiveSearch()
+    {
+        await using var db = CreateDb();
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            service.ListAsync(Guid.NewGuid(), null, "all", 0, 10, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            service.ListAsync(Guid.NewGuid(), null, "all", 1, 101, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.ListAsync(Guid.NewGuid(), new string('x', 121), "all", 1, 10, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task CreateAsync_NormalizesEmailAndRejectsDuplicateCaseInsensitively()
     {
         await using var db = CreateDb();
-        var service = new ClientService(db);
-        var created = await service.CreateAsync(Guid.NewGuid(), Guid.NewGuid(),
-            Request("  Client@Example.com  "), CancellationToken.None);
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(actorId, workspaceId));
+        var created = await service.CreateAsync(workspaceId, Request("  Client@Example.com  "), CancellationToken.None);
 
         Assert.Equal("Client@Example.com", created.Email);
         Assert.Equal("CLIENT@EXAMPLE.COM", (await db.Clients.SingleAsync()).NormalizedEmail);
-        var createdWorkspaceId = (await db.Clients.SingleAsync()).WorkspaceId;
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(
-            createdWorkspaceId, Guid.NewGuid(),
-            Request("client@example.com", "Another Client"), CancellationToken.None));
+            workspaceId, Request("client@example.com", "Another Client"), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task CreateAsync_PersistsClientAndAuditEventInSameUnitOfWork()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var service = new ClientService(db,
+            new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId)), 
+            new TestCurrentUser(actorId, workspaceId));
+
+        var created = await service.CreateAsync(workspaceId, Request(), CancellationToken.None);
+        var savedClient = await db.Clients.SingleAsync();
+        var audit = await db.ClientActivityEvents.SingleAsync();
+
+        Assert.Equal(created.Id, savedClient.Id);
+        Assert.Equal(savedClient.Id, audit.ClientId);
+        Assert.Equal(workspaceId, audit.WorkspaceId);
+        Assert.Equal(actorId, audit.ActorUserId);
+        Assert.Equal("ClientCreated", audit.Action);
     }
 
     [Fact]
@@ -69,10 +106,12 @@ public sealed class ClientServiceTests
     {
         await using var db = CreateDb();
         var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
         var client = NewClient(workspaceId, "Original Client", DateTime.UtcNow);
         db.Clients.Add(client);
         await db.SaveChangesAsync();
-        var service = new ClientService(db);
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(actorId, workspaceId));
 
         Assert.Null(await service.GetAsync(Guid.NewGuid(), client.Id, CancellationToken.None));
         Assert.Null(await service.UpdateAsync(Guid.NewGuid(), client.Id,
