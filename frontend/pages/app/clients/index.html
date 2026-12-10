@@ -100,7 +100,7 @@
             </nav>
             <div class="title-line">
               <h1>Clients List</h1>
-              <span class="count-badge" id="clientCountBadge">8 Clients</span>
+              <span class="count-badge" id="clientCountBadge">Loading…</span>
             </div>
             <p>Manage your workspace clients and their related projects.</p>
           </div>
@@ -120,21 +120,21 @@
           <article class="summary-card">
             <span class="summary-icon sage"><i data-lucide="users"></i></span>
             <div>
-              <strong id="totalClientsSummary">8</strong>
+              <strong id="totalClientsSummary">—</strong>
               <span>Total Clients</span>
             </div>
           </article>
           <article class="summary-card">
             <span class="summary-icon green"><i data-lucide="circle-check-big"></i></span>
             <div>
-              <strong id="activeClientsSummary">6</strong>
+              <strong id="activeClientsSummary">—</strong>
               <span>Active Clients</span>
             </div>
           </article>
           <article class="summary-card">
             <span class="summary-icon amber"><i data-lucide="mail"></i></span>
             <div>
-              <strong id="pendingInvitationsSummary">2</strong>
+              <strong id="pendingInvitationsSummary">—</strong>
               <span>Pending Invitations</span>
             </div>
           </article>
@@ -160,8 +160,7 @@
               <select id="relationshipFilter">
                 <option value="all">All Types</option>
                 <option value="corporate">Corporate</option>
-                <option value="business">Business</option>
-                <option value="agency">Agency</option>
+                <option value="individual">Individual</option>
               </select>
             </label>
             <label class="filter-field project-filter" for="projectFilter">
@@ -306,9 +305,7 @@
             <label class="project-select" for="modalProjectSelect">
               <i data-lucide="search"></i>
               <select id="modalProjectSelect" name="projects" multiple size="4" aria-label="Linked projects">
-                <option value="Restaurant Website" selected>Restaurant Website</option>
-                <option value="Menu Design" selected>Menu Design</option>
-                <option value="Brand Identity">Brand Identity</option>
+                <option value="" disabled>Project linking will be enabled when the Projects API is integrated.</option>
               </select>
             </label>
             <p class="project-helper"><i data-lucide="circle-alert"></i> Link one or more projects from this workspace. You can update them later.</p>
@@ -332,9 +329,8 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-label="Notifications"></div>
 
-  <script src="../../../js/services/mock/clients-service.js"></script>
+  <script src="../../../js/services/api/clients-service.js"></script>
   <script src="../../../js/taskflow-icons.js"></script>
-  <script src="../../../js/pages/clients/client-pages-common.js"></script>
-  <script src="../../../js/pages/clients/clients-list.js"></script>
+  <script src="../../../js/pages/clients/clients-list-api.js"></script>
 </body>
 </html>
