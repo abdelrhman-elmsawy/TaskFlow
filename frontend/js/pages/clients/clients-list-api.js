@@ -2,7 +2,7 @@
   "use strict";
   const api = window.TaskFlowClientsApi;
   const $ = (selector) => document.querySelector(selector);
-  const state = { search: "", status: "all", page: 1, pageSize: 8, items: [], totalCount: 0, loading: false };
+  const state = { search: "", status: "all", page: 1, pageSize: 8, items: [], totalCount: 0, loading: false, requestVersion: 0, abortController: null };
   const tableBody = $("#clientsTableBody");
   const cardList = $("#clientCardList");
   const modal = $("#addClientModal");
@@ -39,13 +39,29 @@
     const pages = Math.max(1, Math.ceil(state.totalCount / state.pageSize));
     const numbers = $("#pageNumbers");
     numbers.replaceChildren();
-    for (let p = 1; p <= pages; p += 1) {
+    const first = Math.max(1, Math.min(state.page - 2, pages - 4));
+    const last = Math.min(pages, first + 4);
+    if (first > 1) {
+      const firstButton = document.createElement("button");
+      firstButton.type = "button"; firstButton.className = "page-number"; firstButton.textContent = "1";
+      firstButton.addEventListener("click", () => { state.page = 1; load(); });
+      numbers.append(firstButton);
+      if (first > 2) { const dots = document.createElement("span"); dots.textContent = "…"; dots.setAttribute("aria-hidden", "true"); numbers.append(dots); }
+    }
+    for (let p = first; p <= last; p += 1) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "page-number" + (p === state.page ? " active" : "");
       button.textContent = String(p);
       button.addEventListener("click", () => { state.page = p; load(); });
       numbers.append(button);
+    }
+    if (last < pages) {
+      if (last < pages - 1) { const dots = document.createElement("span"); dots.textContent = "…"; dots.setAttribute("aria-hidden", "true"); numbers.append(dots); }
+      const lastButton = document.createElement("button");
+      lastButton.type = "button"; lastButton.className = "page-number"; lastButton.textContent = String(pages);
+      lastButton.addEventListener("click", () => { state.page = pages; load(); });
+      numbers.append(lastButton);
     }
     $("#previousPage").disabled = state.page <= 1 || state.loading;
     $("#nextPage").disabled = state.page >= pages || state.loading;
@@ -91,16 +107,22 @@
   }
   async function load() {
     if (!api) { showState("The real Clients API adapter is not loaded.", true); return; }
+    const requestVersion = ++state.requestVersion;
+    if (state.abortController) state.abortController.abort();
+    state.abortController = new AbortController();
     state.loading = true;
     showState("Loading clients from TaskFlow…");
     try {
       const result = await api.clients.list({
-        search: state.search, status: state.status, page: state.page, pageSize: state.pageSize
+        search: state.search, status: state.status, page: state.page, pageSize: state.pageSize,
+        signal: state.abortController.signal
       });
+      if (requestVersion !== state.requestVersion) return;
       state.items = Array.isArray(result.items) ? result.items : [];
       state.totalCount = Number(result.totalCount) || 0;
       render();
     } catch (error) {
+      if (requestVersion !== state.requestVersion || error.name === "AbortError") return;
       state.items = [];
       state.totalCount = 0;
       showState(error.message || "Unable to load clients from the server.", true);
@@ -110,8 +132,11 @@
       $("#activeClientsSummary").textContent = "—";
       $("#pendingInvitationsSummary").textContent = "—";
     } finally {
-      state.loading = false;
-      renderPagination();
+      if (requestVersion === state.requestVersion) {
+        state.loading = false;
+        state.abortController = null;
+        renderPagination();
+      }
     }
   }
   function openModal() {
