@@ -20,28 +20,28 @@ builder.Services.AddScoped<IClientService, ClientService>();
 
 var jwt = builder.Configuration.GetSection("Authentication:Jwt");
 var signingKey = jwt["SigningKey"];
-if (!string.IsNullOrWhiteSpace(signingKey))
-{
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
+var issuer = jwt["Issuer"];
+var audience = jwt["Audience"];
+if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
+    throw new InvalidOperationException("Configure Authentication:Jwt:SigningKey with at least 32 UTF-8 bytes.");
+if (string.IsNullOrWhiteSpace(issuer) || string.IsNullOrWhiteSpace(audience))
+    throw new InvalidOperationException("Configure Authentication:Jwt:Issuer and Authentication:Jwt:Audience.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
         {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = !string.IsNullOrWhiteSpace(jwt["Issuer"]),
-                ValidIssuer = jwt["Issuer"],
-                ValidateAudience = !string.IsNullOrWhiteSpace(jwt["Audience"]),
-                ValidAudience = jwt["Audience"],
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
-                ValidateLifetime = true,
-                ClockSkew = TimeSpan.FromMinutes(1)
-            };
-        });
-}
-else
-{
-    builder.Services.AddAuthentication();
-}
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
+            ValidateAudience = true,
+            ValidAudience = audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
 
 builder.Services.AddAuthorization();
 
@@ -52,4 +52,4 @@ app.UseAuthorization();
 app.MapControllers();
 app.Run();
 
-public partial class Program;
+public partial class Program { }
