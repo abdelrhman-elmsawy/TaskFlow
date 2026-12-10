@@ -58,7 +58,6 @@ public sealed class ClientsControllerTests
     [InlineData("active", 1, 0, null)]
     [InlineData("all", 1, 101, null)]
     [InlineData("all", 2147483647, 100, null)]
-    [InlineData("all", 1, 10, "121-character-search-term-placeholder-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")]
     public async Task List_RejectsInvalidQueryBeforeCallingService(
         string status, int page, int pageSize, string? search)
     {
@@ -68,6 +67,21 @@ public sealed class ClientsControllerTests
             new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.List(workspaceId, search, status, page, pageSize);
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        Assert.Equal(0, service.ListCalls);
+    }
+
+
+    [Fact]
+    public async Task List_RejectsSearchLongerThan120Characters()
+    {
+        var service = new RecordingClientService();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.List(workspaceId, new string('x', 121), "all", 1, 10);
 
         Assert.IsType<BadRequestObjectResult>(result.Result);
         Assert.Equal(0, service.ListCalls);
