@@ -115,4 +115,62 @@ public sealed class ClientContactServiceTests
         Assert.Equal(actorId, audit.ActorUserId);
         Assert.Equal("ContactCreated", audit.Action);
     }
+
+    [Fact]
+    public async Task ListAsync_OrdersPrimaryFirstThenByNameAndId()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        var primary = new ClientContact
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000003"),
+            ClientId = client.Id, Name = "Zoe Primary", Email = "zoe@example.com",
+            NormalizedEmail = "ZOE@EXAMPLE.COM", IsPrimary = true,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var alpha = new ClientContact
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000002"),
+            ClientId = client.Id, Name = "Alice", Email = "alice@example.com",
+            NormalizedEmail = "ALICE@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var beta = new ClientContact
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            ClientId = client.Id, Name = "Bob", Email = "bob@example.com",
+            NormalizedEmail = "BOB@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.AddRange(beta, primary, alpha);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await service.ListAsync(workspaceId, client.Id, CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(new[] { primary.Id, alpha.Id, beta.Id }, result!.Select(x => x.Id));
+    }
+
+    [Fact]
+    public async Task ListAsync_ReturnsEmptyListForClientWithoutContacts()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await service.ListAsync(workspaceId, client.Id, CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Empty(result!);
+    }
 }
