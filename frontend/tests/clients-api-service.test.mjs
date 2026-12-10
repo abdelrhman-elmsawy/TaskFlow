@@ -196,3 +196,13 @@ test("mobile client cards expose archive and restore actions with status guards"
   assert.match(page, /client\.status === "archived" \? "disabled" : ""/);
   assert.match(page, /client\.status !== "archived" \? "disabled" : ""/);
 });
+
+
+test("client details remain loadable when the activity endpoint fails", async () => {
+  const page = await readFile(new URL("../js/pages/clients/client-details-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /\[client, contacts\] = await Promise\.all\(\[/);
+  assert.doesNotMatch(page, /\[client, contacts, activity\] = await Promise\.all/);
+  assert.match(page, /await loadActivity\(\)/);
+  assert.match(page, /host\.textContent = error\.message \|\| "Unable to load client activity\."/);
+});

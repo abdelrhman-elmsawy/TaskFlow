@@ -209,12 +209,12 @@
     if (!id) { container.innerHTML = "<h1>Client ID is missing.</h1>"; return; }
     container.innerHTML = "<p>Loading client from TaskFlow…</p>";
     try {
-      [client, contacts, activity] = await Promise.all([
+      [client, contacts] = await Promise.all([
         api.clients.get(id),
-        api.clients.contacts.list(id),
-        api.clients.activity(id)
+        api.clients.contacts.list(id)
       ]);
       renderPage();
+      // Activity is independent: its endpoint can fail without blocking client details.
       await loadActivity();
     } catch (error) {
       container.innerHTML = `<section class="detail-card"><h1>Client details unavailable</h1><p class="api-state error">${escapeHtml(error.message || "The server could not load this client.")}</p><a class="button secondary" href="index.html">Back to Clients</a></section>`;
