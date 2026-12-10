@@ -53,15 +53,16 @@ public sealed class ClientServiceTests
     public async Task ListAsync_RejectsInvalidPagingAndExcessiveSearch()
     {
         await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
         var service = new ClientService(db, new NoOpClientActivityService(),
-            new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-            service.ListAsync(Guid.NewGuid(), null, "all", 0, 10, CancellationToken.None));
+            service.ListAsync(workspaceId, null, "all", 0, 10, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-            service.ListAsync(Guid.NewGuid(), null, "all", 1, 101, CancellationToken.None));
+            service.ListAsync(workspaceId, null, "all", 1, 101, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            service.ListAsync(Guid.NewGuid(), new string('x', 121), "all", 1, 10, CancellationToken.None));
+            service.ListAsync(workspaceId, new string('x', 121), "all", 1, 10, CancellationToken.None));
     }
 
     [Fact]
