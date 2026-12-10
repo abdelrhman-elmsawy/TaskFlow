@@ -86,6 +86,25 @@ public sealed class ClientServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_RejectsUnauthenticatedAndMismatchedWorkspaceActors()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+
+        var unauthenticated = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId, authenticated: false));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            unauthenticated.CreateAsync(workspaceId, Request(), CancellationToken.None));
+
+        var mismatched = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            mismatched.CreateAsync(workspaceId, Request(), CancellationToken.None));
+
+        Assert.Empty(await db.Clients.ToListAsync());
+    }
+
+    [Fact]
     public async Task CreateAsync_PersistsClientAndAuditEventInSameUnitOfWork()
     {
         await using var db = CreateDb();
