@@ -88,7 +88,8 @@ public sealed class ClientContactMutationTests
         await db.SaveChangesAsync();
 
         var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
-        Assert.False(await service.DeleteAsync(Guid.NewGuid(), client.Id, contact.Id, CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.DeleteAsync(Guid.NewGuid(), client.Id, contact.Id, CancellationToken.None));
         Assert.True(await service.DeleteAsync(workspaceId, client.Id, contact.Id, CancellationToken.None));
         Assert.Empty(await db.Set<ClientContact>().ToListAsync());
     }

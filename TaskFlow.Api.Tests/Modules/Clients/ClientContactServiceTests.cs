@@ -28,15 +28,16 @@ public sealed class ClientContactServiceTests
     public async Task ListAsync_DoesNotReturnContactsForClientOutsideWorkspace()
     {
         await using var db = CreateDb();
-        var workspaceId = Guid.NewGuid();
-        var client = NewClient(workspaceId);
+        var clientWorkspaceId = Guid.NewGuid();
+        var callerWorkspaceId = Guid.NewGuid();
+        var client = NewClient(clientWorkspaceId);
         db.Clients.Add(client);
         db.Add(new ClientContact { ClientId = client.Id, Name = "Primary", Email = "primary@example.com",
             NormalizedEmail = "PRIMARY@EXAMPLE.COM", IsPrimary = true, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
-        var result = await service.ListAsync(workspaceId, client.Id, CancellationToken.None);
+        var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), callerWorkspaceId));
+        var result = await service.ListAsync(callerWorkspaceId, client.Id, CancellationToken.None);
         Assert.Null(result);
     }
 
