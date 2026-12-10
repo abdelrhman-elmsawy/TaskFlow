@@ -161,3 +161,10 @@ test("client invitation page never creates a mock invitation", async () => {
   assert.match(html, /services\/api\/clients-service\.js/);
   assert.doesNotMatch(html, /services\/mock\/clients-service\.js|invite-client\.js/);
 });
+
+test("client portal does not claim a demo session or load mock identity", async () => {
+  const html = await readFile(new URL("../pages/client-portal/index.html", import.meta.url), "utf8");
+  assert.match(html, /Client access is not available yet/);
+  assert.match(html, /No demo session is active/);
+  assert.doesNotMatch(html, /home\.js|mock-auth-service|Demo session active|data-s="(name|email|type|workspace)"/);
+});
