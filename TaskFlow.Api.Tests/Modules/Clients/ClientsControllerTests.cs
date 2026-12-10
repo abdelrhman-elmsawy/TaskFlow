@@ -16,6 +16,13 @@ public sealed class ClientsControllerTests
         public string? Status { get; private set; }
         public int Page { get; private set; }
         public int PageSize { get; private set; }
+        public bool ReturnMissing { get; set; }
+        public bool ThrowConflict { get; set; }
+        public bool ArchivedResult { get; set; } = true;
+        public int GetCalls { get; private set; }
+        public int CreateCalls { get; private set; }
+        public int UpdateCalls { get; private set; }
+        public int ArchiveCalls { get; private set; }
 
         public Task<ClientListResponse> ListAsync(Guid workspaceId, string? search, string? status,
             int page, int pageSize, CancellationToken cancellationToken)
@@ -29,14 +36,32 @@ public sealed class ClientsControllerTests
             return Task.FromResult(new ClientListResponse(Array.Empty<ClientResponse>(), page, pageSize, 0));
         }
 
-        public Task<ClientResponse?> GetAsync(Guid workspaceId, Guid clientId, CancellationToken cancellationToken) =>
-            Task.FromResult<ClientResponse?>(null);
-        public Task<ClientResponse> CreateAsync(Guid workspaceId, CreateClientRequest request, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-        public Task<ClientResponse?> UpdateAsync(Guid workspaceId, Guid clientId, UpdateClientRequest request, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-        public Task<bool> SetArchivedAsync(Guid workspaceId, Guid clientId, bool archived, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
+        public Task<ClientResponse?> GetAsync(Guid workspaceId, Guid clientId, CancellationToken cancellationToken)
+        {
+            GetCalls++;
+            return Task.FromResult<ClientResponse?>(ReturnMissing ? null : Response(clientId));
+        }
+        public Task<ClientResponse> CreateAsync(Guid workspaceId, CreateClientRequest request, CancellationToken cancellationToken)
+        {
+            CreateCalls++;
+            if (ThrowConflict) throw new InvalidOperationException("Duplicate client email.");
+            return Task.FromResult(Response(Guid.NewGuid()));
+        }
+        public Task<ClientResponse?> UpdateAsync(Guid workspaceId, Guid clientId, UpdateClientRequest request, CancellationToken cancellationToken)
+        {
+            UpdateCalls++;
+            if (ThrowConflict) throw new InvalidOperationException("Duplicate client email.");
+            return Task.FromResult<ClientResponse?>(ReturnMissing ? null : Response(clientId));
+        }
+        public Task<bool> SetArchivedAsync(Guid workspaceId, Guid clientId, bool archived, CancellationToken cancellationToken)
+        {
+            ArchiveCalls++;
+            return Task.FromResult(ArchivedResult);
+        }
+
+        private static ClientResponse Response(Guid id) =>
+            new(id, "Client", "Company", "client@example.com", null, null, null, "corporate",
+                "active", DateTime.UtcNow, DateTime.UtcNow, null);
     }
 
     [Fact]
