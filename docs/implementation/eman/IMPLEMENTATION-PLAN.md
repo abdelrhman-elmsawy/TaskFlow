@@ -3,13 +3,17 @@
 **Repository:** `abdelrhman-elmsawy/TaskFlow`  
 **Target branch:** `main`  
 **Scope:** Clients, Deliverables, Client Portal  
-**Status:** Bootstrap documentation committed; application source not yet available in this repository.
+**Status:** Partial implementation on `main` — Clients, Contacts and client Activity are implemented with automated tests; Invitations, project access, Deliverables and Client Portal remain pending authoritative team contracts.
 
-## Important bootstrap finding
-The repository was empty at the start of this work. It now contains documentation only. The supplied specification describes an existing TaskFlow source baseline in a separate archive, but that source archive has not been added to this repository. Therefore the exact namespaces, shared response types, `TaskFlowDbContext`, Identity configuration, current `Program.cs`, migrations, and actual frontend integration cannot yet be inspected here. Do not fabricate these dependencies or create a parallel foundation.
+## Current repository and implementation finding
+The repository now contains the ASP.NET Core API, EF Core/SQL Server foundation, tests and frontend adapters. Eman's implemented source currently covers client CRUD, contacts and paginated client activity. These paths have controller/service/model tests and recent GitHub Actions runs on `main` are green.
+
+The implementation is intentionally incomplete beyond that slice. The current source tree does not yet contain Eman Deliverables or Client Portal modules, nor a real invitation/Identity mapping flow or explicit client-project grants. Do not describe those capabilities as implemented, and do not create mock endpoints or substitute identity/storage/email behavior.
+
+The existing workspace guard in the current client/activity paths compares the authenticated user's workspace claim to the route workspace. This is not a substitute for authoritative workspace membership or project-level authorization. Keep that limitation visible until Ahmed's membership/permission contracts are integrated.
 
 ## Required foundation handoff
-Before feature implementation, import the authoritative TaskFlow application source and shared contracts into this repository, or merge the team-approved backend foundation. Verify, at minimum:
+Before implementing dependent features, verify and integrate the team-approved shared contracts. Verify, at minimum:
 - `TaskFlow.Api` project and target framework (`net10.0`).
 - `Program.cs`, middleware order, DI registrations, authentication/session strategy.
 - `Data/TaskFlowDbContext.cs`, `ApplicationUser : IdentityUser<Guid>`, Identity configuration, and current migrations.
@@ -77,10 +81,15 @@ These are planning paths only; align them with the actual project structure befo
 - Alaa: no task data exposed to clients unless an explicit safe projection is agreed.
 
 ## Current completion state
-- [x] Correct repository verified; authenticated GitHub owner has Admin/Push access.
-- [x] First commit created on `main`.
-- [x] Shared rules, start-here, architecture, API conventions and Eman module contract documented.
-- [x] This staged implementation plan added.
-- [ ] Import authoritative TaskFlow application source/foundation.
-- [ ] Inspect and verify build, tests, current UI, migrations and shared contracts.
-- [ ] Implement stages 01–12 sequentially with verified commits.
+- [x] TaskFlow API and shared EF Core/SQL Server foundation present in the repository.
+- [x] Client CRUD service/controller and workspace-scoped queries implemented.
+- [x] Client archive/restore lifecycle and archive timestamps implemented.
+- [x] Client contact list/create/update/delete, normalization, duplicate handling and primary-contact behavior implemented.
+- [x] Client activity allow-list, actor attribution, workspace/client scoping and atomic audit-event persistence implemented.
+- [x] Client/contact/activity controller and service tests expanded; latest `main` CI build and tests passed.
+- [ ] Replace claim-only workspace checks with authoritative membership/permission checks after Ahmed's contracts are available.
+- [ ] Implement invitation and Identity mapping after Mostafa's approved Identity/email contracts are available.
+- [ ] Implement explicit client-project access after Ahmed's project membership contracts are available.
+- [ ] Implement Deliverables, versions, reviews, approvals and change requests with approved private file-storage contracts.
+- [ ] Implement isolated Client Portal projections after identity, project-grant and Ahd milestone projection contracts are available.
+- [ ] Complete frontend integration, migrations, security tests and end-to-end acceptance for stages 01–12.
