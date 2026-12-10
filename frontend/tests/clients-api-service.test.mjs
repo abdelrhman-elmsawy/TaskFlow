@@ -168,3 +168,13 @@ test("client portal does not claim a demo session or load mock identity", async 
   assert.match(html, /No demo session is active/);
   assert.doesNotMatch(html, /home\.js|mock-auth-service|Demo session active|data-s="(name|email|type|workspace)"/);
 });
+
+test("client list cancels stale requests and keeps pagination controls bounded", async () => {
+  const page = await readFile(new URL("../js/pages/clients/clients-list-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /requestVersion/);
+  assert.match(page, /abortController\.abort\(\)/);
+  assert.match(page, /signal: state\.abortController\.signal/);
+  assert.match(page, /const first = Math\.max\(1, Math\.min\(state\.page - 2, pages - 4\)\)/);
+  assert.match(page, /const last = Math\.min\(pages, first \+ 4\)/);
+});
