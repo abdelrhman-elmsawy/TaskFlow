@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.Modules.Clients.Entities;
 using Xunit;
@@ -11,11 +13,14 @@ public sealed class ClientDatabaseModelTests
         new(new DbContextOptionsBuilder<TaskFlowDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
+    private static IEntityType Entity<T>(TaskFlowDbContext db) =>
+        db.GetService<IDesignTimeModel>().Model.FindEntityType(typeof(T))!;
+
     [Fact]
     public void ClientModel_DeclaresWorkspaceScopedEmailUniquenessAndCheckConstraints()
     {
         using var db = CreateDb();
-        var entity = db.Model.FindEntityType(typeof(Client))!;
+        var entity = Entity<Client>(db);
         var uniqueEmail = entity.GetIndexes().Single(x =>
             x.IsUnique && x.Properties.Select(p => p.Name).SequenceEqual(new[] { "WorkspaceId", "NormalizedEmail" }));
 
@@ -30,7 +35,7 @@ public sealed class ClientDatabaseModelTests
     public void ContactModel_DeclaresUniqueNormalizedEmailAndFilteredPrimaryConstraint()
     {
         using var db = CreateDb();
-        var entity = db.Model.FindEntityType(typeof(ClientContact))!;
+        var entity = Entity<ClientContact>(db);
         Assert.Contains(entity.GetIndexes(), x => x.IsUnique &&
             x.Properties.Select(p => p.Name).SequenceEqual(new[] { "ClientId", "NormalizedEmail" }));
         Assert.Contains(entity.GetIndexes(), x => x.IsUnique &&
@@ -44,7 +49,7 @@ public sealed class ClientDatabaseModelTests
     public void ActivityModel_RestrictsActionsAtDatabaseLevel()
     {
         using var db = CreateDb();
-        var entity = db.Model.FindEntityType(typeof(ClientActivityEvent))!;
+        var entity = Entity<ClientActivityEvent>(db);
         Assert.Contains(entity.GetCheckConstraints(), x =>
             x.Name == "CK_ClientActivityEvents_Action");
     }
