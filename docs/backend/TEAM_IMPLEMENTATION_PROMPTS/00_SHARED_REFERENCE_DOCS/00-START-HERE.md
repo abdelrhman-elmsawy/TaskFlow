@@ -1,29 +1,28 @@
-# TaskFlow — Backend Documentation
+# TaskFlow — Backend Documentation (وثائق الباك إند)
 
-**Status:** implementation specification, not proof that features are built. Routes and table names are proposed until implemented and frozen. The source baseline for these notes is the supplied TaskFlow project archive inspected on 2026-12-06; this repository was empty when initialized on 2026-12-10.
+**Source baseline:** project archive `TaskFlow_Full_Original_Project_With_Complete_Backend_Structure.zip`, inspected 2026-12-06. **Audience:** the five-person TaskFlow team. **Status:** design + implementation specification, NOT a claim that every feature is built.
+
+## Purpose
+This folder can be copied verbatim into `TaskFlow/docs/backend/`. It is designed to sit alongside existing frontend docs without replacing source code. It specifies what the ASP.NET Core .NET 10 backend must implement, why, who owns it, and how to verify it. All routes/table names introduced here are **proposed contracts** until the team implements and freezes them.
 
 ## Read in this order
-1. `01-SYSTEM-OVERVIEW.md` — product goals and modules.
+1. `01-SYSTEM-OVERVIEW.md` — goals, modules, scope.
 2. `02-ARCHITECTURE.md` — code structure and module boundaries.
-3. `03-SETUP-AND-ENVIRONMENT.md` — local setup, database, migrations.
-4. `04-DATABASE-ERD-AND-SCHEMA.md` — entities and relationships.
-5. `05-API-CONVENTIONS.md` and `06-API-ENDPOINT-CATALOG.md`.
+3. `03-SETUP-AND-ENVIRONMENT.md` — running locally, DB, migration workflow.
+4. `04-DATABASE-ERD-AND-SCHEMA.md` — entities, keys, relationship constraints.
+5. `05-API-CONVENTIONS.md` then `06-API-ENDPOINT-CATALOG.md`.
 6. `07-AUTHENTICATION-AND-SESSIONS.md` and `08-AUTHORIZATION-SECURITY.md`.
-7. `modules/` — each owner's module specification.
+7. `modules/` — per-owner specs for all functional areas.
 8. `09-VALIDATION-ERRORS-AND-OBSERVABILITY.md`, `10-TEST-PLAN.md`, `11-INTEGRATION-WORKFLOWS.md`.
 9. `12-TEAM-OWNERSHIP-AND-SPRINT.md`, `13-DEPLOYMENT-AND-OPERATIONS.md`, `14-ACCEPTANCE-CHECKLIST.md`.
-10. `15-FRONTEND-TO-BACKEND-MAP.md` and `16-SOURCE-STATUS-AUDIT.md`.
+10. `15-FRONTEND-TO-BACKEND-MAP.md` and `16-SOURCE-STATUS-AUDIT.md` for traceability.
 
-## Source and truth rules
-- The supplied project archive reportedly contains `Program.cs`, `Data/TaskFlowDbContext.cs`, Identity user, and initial migrations. That does not prove that feature modules are implemented.
-- Hundreds of `.cs` files in the supplied expanded scaffold are reported as zero-byte placeholders; a filename is not a working endpoint.
-- Screen prompt files describe intended UI, not verified frontend API integration.
-- The documentation author did not run a build, integration tests, live email, file storage, deployment, or a security audit.
-- This newly created GitHub repository started empty; inspect and port the actual source foundation before implementing features. Do not invent a replacement Identity/DbContext and do not claim a successful build unless one is actually run.
+## Explicit source and truth rules
+- `Program.cs`, `Data/TaskFlowDbContext.cs`, Identity user, and initial migrations are present in the supplied source. They do not prove the feature modules are implemented.
+- Hundreds of `.cs` files in the uploaded expanded scaffold are zero-byte placeholders; a filename is NOT a working endpoint.
+- Visual screen prompt files describe intended UI, not verified HTML / JS integration behavior.
+- No build, integration tests, live email sending, file storage, production deployment or security audit was executed as part of writing these documents.
+- Changes in API shape must be reflected in these docs and the frontend API client in the same PR.
 
-## Team ownership
-- Mostafa: foundation, authentication, users, notifications, search, public and dashboard services.
-- Ahmed: workspaces and projects.
-- Alaa: tasks and Kanban.
-- Ahd: time tracking, calendar, Gantt, reports.
-- Eman: clients, deliverables, client portal.
+## Team
+Mostafa: foundation/auth/users/notifications/search/public/dashboard; Ahmed: workspaces/projects; Alaa: tasks/kanban; Ahd: time/calendar/gantt/reports; Eman: clients/deliverables/client portal.
