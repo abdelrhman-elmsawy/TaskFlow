@@ -126,6 +126,31 @@ public sealed class ClientServiceTests
     }
 
     [Fact]
+    public async Task SetArchivedAsync_IsIdempotentAndAuditsOnlyStateChanges()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = NewClient(workspaceId, "Archive Client", DateTime.UtcNow);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        var service = new ClientService(db,
+            new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId)),
+            new TestCurrentUser(actorId, workspaceId));
+
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, true, CancellationToken.None));
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, true, CancellationToken.None));
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, false, CancellationToken.None));
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, false, CancellationToken.None));
+
+        var events = await db.ClientActivityEvents.OrderBy(x => x.Action).ToListAsync();
+        Assert.Equal(2, events.Count);
+        Assert.Contains(events, x => x.Action == "ClientArchived" && x.ActorUserId == actorId);
+        Assert.Contains(events, x => x.Action == "ClientRestored" && x.ActorUserId == actorId);
+    }
+
+    [Fact]
     public async Task GetUpdateArchiveAndRestore_AreScopedToWorkspace()
     {
         await using var db = CreateDb();
