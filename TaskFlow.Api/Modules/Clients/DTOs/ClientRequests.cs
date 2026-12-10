@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace TaskFlow.Api.Modules.Clients.DTOs;
 
 public sealed record CreateClientRequest(
-    [property: Required, StringLength(160, MinimumLength = 2), RegularExpression(@".*\\S.*")] string Name,
-    [property: Required, StringLength(180, MinimumLength = 2), RegularExpression(@".*\\S.*")] string Company,
+    [property: Required, StringLength(160, MinimumLength = 2), RegularExpression(@".*\S.*")] string Name,
+    [property: Required, StringLength(180, MinimumLength = 2), RegularExpression(@".*\S.*")] string Company,
     [property: Required, EmailAddress, StringLength(254)] string Email,
     [property: StringLength(40)] string? Phone,
     [property: StringLength(120)] string? JobTitle,
