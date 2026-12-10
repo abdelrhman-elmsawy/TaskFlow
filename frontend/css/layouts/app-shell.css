@@ -1,0 +1,201 @@
+/*
+ * App shell: sidebar + topbar. Shared layout (owner: Mostafa).
+ * Minimal fallback added so this page runs standalone; merge, do not duplicate.
+ */
+
+.tf-shell-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--tf-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, var(--tf-forest) 0%, var(--tf-dark-forest) 100%);
+    color: #FFFFFF;
+    overflow-y: auto;
+}
+
+
+.tf-shell-brand {
+    padding: 28px 24px 26px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+.tf-shell-brand__link {
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+
+.tf-shell-nav {
+    display: grid;
+    gap: 4px;
+    padding: 18px 14px;
+}
+
+
+.tf-shell-nav__link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--tf-radius-sm);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+
+.tf-shell-nav__link:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+
+.tf-shell-nav__link--active {
+    background: var(--tf-sage);
+    color: var(--tf-dark-forest);
+}
+
+
+.tf-shell-main {
+    margin-left: var(--tf-sidebar-width);
+    min-height: 100vh;
+    background: var(--tf-offwhite);
+}
+
+
+.tf-shell-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 30px 16px;
+    border-bottom: 1px solid var(--tf-border);
+}
+
+
+.tf-shell-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 422px);
+    padding: 0 18px;
+    height: 46px;
+    border: 1px solid var(--tf-border);
+    border-radius: 999px;
+    background: var(--tf-beige);
+    color: var(--tf-slate);
+}
+
+
+.tf-shell-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    color: var(--tf-charcoal);
+}
+
+
+.tf-shell-search input:focus {
+    outline: none;
+}
+
+
+.tf-shell-search:focus-within {
+    outline: 3px solid var(--tf-sage);
+    outline-offset: 2px;
+}
+
+
+.tf-shell-topbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+
+.tf-shell-workspace,
+.tf-shell-iconbutton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 16px;
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-sm);
+    background: var(--tf-offwhite);
+    color: var(--tf-charcoal);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+
+.tf-shell-iconbutton {
+    width: 46px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+}
+
+
+.tf-shell-avatar {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tf-forest);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+@media (max-width: 900px) {
+    .tf-shell-sidebar {
+        position: static;
+        width: auto;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+    }
+
+    .tf-shell-brand {
+        padding: 14px 18px;
+        border-bottom: 0;
+    }
+
+    .tf-shell-nav {
+        display: flex;
+        padding: 8px;
+    }
+
+    .tf-shell-nav__link {
+        padding: 10px 14px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .tf-shell-main {
+        margin-left: 0;
+        min-height: 0;
+    }
+
+    .tf-shell-topbar {
+        padding: 14px 16px;
+    }
+
+    .tf-shell-workspace {
+        display: none;
+    }
+}

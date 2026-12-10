@@ -1,0 +1,435 @@
+﻿Path (relative to TaskFlow.Api),Bytes,Status,Suggested Owner
+Common/Authorization/ClientAccessPolicies.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/ClientProjectAccessHandler.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/ClientProjectAccessRequirement.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/PermissionService.cs,3424,PRESENT,Mostafa / shared review
+Common/Authorization/Permissions.cs,1608,PRESENT,Mostafa / shared review
+Common/Authorization/ProjectAccessHandler.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/ProjectAccessLevels.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/ProjectAccessRequirement.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/WorkspaceAccessHandler.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/WorkspaceAccessRequirement.cs,0,EMPTY,Mostafa / shared review
+Common/Authorization/WorkspaceRoles.cs,0,EMPTY,Mostafa / shared review
+Common/Constants/AppConstants.cs,0,EMPTY,Mostafa / shared review
+Common/Constants/ErrorCodes.cs,0,EMPTY,Mostafa / shared review
+Common/Constants/UploadLimits.cs,0,EMPTY,Mostafa / shared review
+Common/Exceptions/AppException.cs,0,EMPTY,Mostafa / shared review
+Common/Exceptions/ConflictException.cs,0,EMPTY,Mostafa / shared review
+Common/Exceptions/ForbiddenException.cs,0,EMPTY,Mostafa / shared review
+Common/Exceptions/NotFoundException.cs,0,EMPTY,Mostafa / shared review
+Common/Exceptions/UnauthorizedException.cs,0,EMPTY,Mostafa / shared review
+Common/Exceptions/ValidationException.cs,0,EMPTY,Mostafa / shared review
+Common/Extensions/ClaimsPrincipalExtensions.cs,0,EMPTY,Mostafa / shared review
+Common/Extensions/DependencyInjectionExtensions.cs,0,EMPTY,Mostafa / shared review
+Common/Extensions/HttpContextExtensions.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/IAuditLogger.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/IClientAccessService.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/IClock.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/ICurrentUserService.cs,188,PRESENT,Mostafa / shared review
+Common/Interfaces/IEmailService.cs,247,PRESENT,Mostafa / shared review
+Common/Interfaces/IFileStorageService.cs,507,PRESENT,Mostafa / shared review
+Common/Interfaces/INotificationPublisher.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/IPaginationService.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/IProjectAccessService.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/ITokenService.cs,0,EMPTY,Mostafa / shared review
+Common/Interfaces/IWorkspaceAccessService.cs,0,EMPTY,Mostafa / shared review
+Common/Middleware/GlobalExceptionMiddleware.cs,1343,PRESENT,Mostafa / shared review
+Common/Middleware/RequestLoggingMiddleware.cs,0,EMPTY,Mostafa / shared review
+Common/Models/AuditMetadata.cs,0,EMPTY,Mostafa / shared review
+Common/Models/DateRangeRequest.cs,0,EMPTY,Mostafa / shared review
+Common/Models/PaginationRequest.cs,0,EMPTY,Mostafa / shared review
+Common/Models/SearchRequest.cs,0,EMPTY,Mostafa / shared review
+Common/Models/UserContext.cs,0,EMPTY,Mostafa / shared review
+Common/Responses/ApiError.cs,460,PRESENT,Mostafa / shared review
+Common/Responses/ApiResponse.cs,899,PRESENT,Mostafa / shared review
+Common/Responses/CursorPagedResult.cs,0,EMPTY,Mostafa / shared review
+Common/Responses/PagedResult.cs,775,PRESENT,Mostafa / shared review
+Common/Responses/ValidationErrorResponse.cs,0,EMPTY,Mostafa / shared review
+Common/Validation/EmailValidator.cs,0,EMPTY,Mostafa / shared review
+Common/Validation/PaginationValidator.cs,0,EMPTY,Mostafa / shared review
+Controllers/WeatherForecastController.cs,832,PRESENT,Mostafa / shared review
+Data/Configurations/ApplicationUserConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/CalendarEventConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ChangeRequestConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ClientConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ClientContactConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ClientInvitationConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ClientProjectAccessConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/DeliverableConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/DeliverableReviewConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/DeliverableVersionConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/KanbanColumnConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/MilestoneConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/NotificationConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ProjectConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/ProjectMemberConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskActivityConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskAssigneeConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskAttachmentConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskChecklistItemConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskCommentConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskDependencyConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TaskItemConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TimeEntryConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/TimerSessionConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/WorkspaceConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/WorkspaceInvitationConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Configurations/WorkspaceMemberConfiguration.cs,0,EMPTY,Mostafa / shared review
+Data/Migrations/20261205225013_InitialIdentitySchema.Designer.cs,11051,PRESENT,Mostafa / shared review
+Data/Migrations/20261205225013_InitialIdentitySchema.cs,10601,PRESENT,Mostafa / shared review
+Data/Migrations/TaskFlowDbContextModelSnapshot.cs,10936,PRESENT,Mostafa / shared review
+Data/Seed/DefaultRolesSeeder.cs,0,EMPTY,Mostafa / shared review
+Data/Seed/DemoDataSeeder.cs,0,EMPTY,Mostafa / shared review
+Data/Seed/TestUserSeeder.cs,0,EMPTY,Mostafa / shared review
+Data/TaskFlowDbContext.cs,803,PRESENT,Mostafa / shared review
+Infrastructure/Email/DevelopmentEmailService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Email/EmailTemplateRenderer.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Email/SmtpEmailService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/FileStorage/FileStorageOptions.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/FileStorage/FileTypeValidator.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/FileStorage/LocalFileStorageService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Identity/ApplicationUser.cs,277,PRESENT,Mostafa / shared review
+Infrastructure/Identity/CurrentUserService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Identity/IdentityEmailConfirmationService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Notifications/NotificationPublisher.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Security/ClientAccessService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Security/ProjectAccessService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Security/WorkspaceAccessService.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Services/AuditLogger.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Services/SystemClock.cs,0,EMPTY,Mostafa / shared review
+Infrastructure/Services/TokenService.cs,0,EMPTY,Mostafa / shared review
+Modules/Auth/Controllers/AuthController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Controllers/SessionsController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/ChangePasswordRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/ForgotPasswordRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/LoginRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/LoginResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/LogoutRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/RegisterRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/RegisterResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/ResendVerificationRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/ResetPasswordRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/SessionResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/DTOs/VerifyEmailRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/AuthService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/EmailVerificationService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/IAuthService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/IEmailVerificationService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/IPasswordRecoveryService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/ISessionService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/PasswordRecoveryService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Services/SessionService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Validators/LoginRequestValidator.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Validators/RegisterRequestValidator.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Auth/Validators/ResetPasswordRequestValidator.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Calendar/Controllers/CalendarController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/Controllers/CalendarEventsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/DTOs/CalendarItemResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/DTOs/CalendarQueryRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/DTOs/CreateCalendarEventRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/DTOs/UpdateCalendarEventRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/Entities/CalendarEvent.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/Services/CalendarService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Calendar/Services/ICalendarService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/ClientPortal/Controllers/ClientPortalController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/Controllers/ClientPortalDeliverablesController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/Controllers/ClientPortalProjectsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/Controllers/ClientPortalReviewsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/DTOs/ClientPortalDashboardResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/DTOs/ClientPortalDeliverableResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/DTOs/ClientPortalProjectResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/DTOs/ClientPortalReviewRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/Services/ClientPortalService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/ClientPortal/Services/IClientPortalService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Controllers/ClientContactsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Controllers/ClientInvitationsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Controllers/ClientProjectAccessController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Controllers/ClientsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/ClientContactResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/ClientDetailsResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/ClientInvitationResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/ClientListRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/ClientProjectAccessResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/ClientResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/CreateClientContactRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/CreateClientRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/GrantClientProjectAccessRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/InviteClientRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/DTOs/UpdateClientRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Entities/Client.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Entities/ClientContact.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Entities/ClientInvitation.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Entities/ClientProjectAccess.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/ClientAccessManagementService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/ClientContactService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/ClientInvitationService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/ClientService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/IClientAccessManagementService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/IClientContactService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/IClientInvitationService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Services/IClientService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Validators/CreateClientRequestValidator.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Clients/Validators/InviteClientRequestValidator.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Dashboard/Controllers/DashboardController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Dashboard/DTOs/DashboardActivityResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Dashboard/DTOs/DashboardOverviewResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Dashboard/Services/DashboardService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Dashboard/Services/IDashboardService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Deliverables/Controllers/ChangeRequestsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Controllers/DeliverableReviewsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Controllers/DeliverableVersionsController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Controllers/DeliverablesController.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/ChangeRequestResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/CreateChangeRequestRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/CreateDeliverableRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/CreateDeliverableReviewRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/DeliverableDetailsResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/DeliverableResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/DeliverableReviewResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/DeliverableVersionResponse.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/PublishDeliverableRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/DTOs/UpdateDeliverableRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Entities/ChangeRequest.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Entities/Deliverable.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Entities/DeliverableReview.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Entities/DeliverableVersion.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/ChangeRequestService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/DeliverableReviewService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/DeliverableService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/DeliverableVersionService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/IChangeRequestService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/IDeliverableReviewService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/IDeliverableService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Deliverables/Services/IDeliverableVersionService.cs,0,EMPTY,05-EMAN-CLIENTS-DELIVERABLES-PORTAL.md
+Modules/Gantt/Controllers/DependenciesController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Controllers/GanttController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Controllers/MilestonesController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/DTOs/CreateMilestoneRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/DTOs/CreateTaskDependencyRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/DTOs/GanttTimelineResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/DTOs/MilestoneResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/DTOs/TaskDependencyResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/DTOs/UpdateMilestoneRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Entities/Milestone.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Entities/TaskDependency.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Services/DependencyService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Services/GanttService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Services/IDependencyService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Services/IGanttService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Services/IMilestoneService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Gantt/Services/MilestoneService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Kanban/Controllers/KanbanColumnsController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/Controllers/KanbanController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/DTOs/BoardResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/DTOs/CreateKanbanColumnRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/DTOs/KanbanColumnResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/DTOs/MoveKanbanCardRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/DTOs/ReorderKanbanColumnsRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/Entities/KanbanColumn.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/Services/IKanbanService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Kanban/Services/KanbanService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Notifications/Controllers/NotificationsController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/DTOs/MarkNotificationReadRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/DTOs/NotificationListRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/DTOs/NotificationPreferencesRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/DTOs/NotificationResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/Entities/Notification.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/Services/INotificationService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Notifications/Services/NotificationService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Projects/Controllers/ProjectActivityController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Controllers/ProjectArchiveController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Controllers/ProjectMembersController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Controllers/ProjectSettingsController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Controllers/ProjectsController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/AddProjectMemberRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ArchiveProjectRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ChangeProjectMemberAccessRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/CreateProjectRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ProjectActivityResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ProjectDetailsResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ProjectListRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ProjectMemberResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ProjectResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/ProjectSummaryResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/RestoreProjectRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/UpdateProjectRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/DTOs/UpdateProjectSettingsRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Entities/Project.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Entities/ProjectActivity.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Entities/ProjectMember.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/IProjectActivityService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/IProjectArchiveService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/IProjectMemberService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/IProjectService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/ProjectActivityService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/ProjectArchiveService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/ProjectMemberService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Services/ProjectService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Validators/AddProjectMemberRequestValidator.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Validators/CreateProjectRequestValidator.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Projects/Validators/UpdateProjectRequestValidator.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Public/Controllers/ContactController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/Controllers/PublicContentController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/DTOs/ContactMessageRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/DTOs/FaqResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/DTOs/FeatureResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/DTOs/PricingResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/Entities/ContactMessage.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/Services/ContactService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Public/Services/IContactService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Reports/Controllers/ProductivityReportsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Controllers/ProjectProgressReportsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Controllers/ReportsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Controllers/TeamWorkloadReportsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Controllers/TimeReportsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/ChartDataPointResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/ProductivityReportResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/ProjectProgressReportResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/ReportFilterRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/ReportsOverviewResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/TeamWorkloadReportResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/DTOs/TimeTrackingReportResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/IProductivityReportService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/IProjectProgressService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/IReportsService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/ITeamWorkloadService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/ITimeReportService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/ProductivityReportService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/ProjectProgressService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/ReportsService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/TeamWorkloadService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Reports/Services/TimeReportService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Search/Controllers/SearchController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Search/DTOs/GlobalSearchRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Search/DTOs/GlobalSearchResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Search/Services/ISearchService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Search/Services/SearchService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Tasks/Controllers/TaskActivityController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Controllers/TaskAssignmentsController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Controllers/TaskAttachmentsController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Controllers/TaskChecklistsController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Controllers/TaskCommentsController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Controllers/TaskTemplatesController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Controllers/TasksController.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/AddCommentRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/AssignTaskRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/ChangeTaskStatusRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/ChecklistItemRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/ChecklistItemResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/CommentResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/CreateTaskRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/CreateTaskTemplateRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/MoveTaskRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/TaskActivityResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/TaskAttachmentResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/TaskDetailsResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/TaskListRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/TaskResponse.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/UpdateCommentRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/DTOs/UpdateTaskRequest.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskActivity.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskAssignee.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskAttachment.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskChecklistItem.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskComment.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskItem.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Entities/TaskTemplate.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/ChecklistService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/IChecklistService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/ITaskActivityService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/ITaskAssignmentService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/ITaskAttachmentService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/ITaskCommentService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/ITaskService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/TaskActivityService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/TaskAssignmentService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/TaskAttachmentService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/TaskCommentService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Services/TaskService.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Validators/CreateTaskRequestValidator.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Validators/MoveTaskRequestValidator.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/Tasks/Validators/UpdateTaskRequestValidator.cs,0,EMPTY,03-ALAA-TASKS-KANBAN.md
+Modules/TimeTracking/Controllers/TimeEntriesController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Controllers/TimerController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Controllers/TimesheetsController.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/ActiveTimerResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/CreateTimeEntryRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/StartTimerRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/StopTimerRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/TimeEntryListRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/TimeEntryResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/TimesheetQueryRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/TimesheetResponse.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/DTOs/UpdateTimeEntryRequest.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Entities/TimeEntry.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Entities/TimerSession.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Services/ITimeEntryService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Services/ITimerService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Services/ITimesheetService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Services/TimeEntryService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Services/TimerService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Services/TimesheetService.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Validators/CreateTimeEntryRequestValidator.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/TimeTracking/Validators/StartTimerRequestValidator.cs,0,EMPTY,04-AHD-TIME-CALENDAR-GANTT-REPORTS.md
+Modules/Users/Controllers/UserPreferencesController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Controllers/UserSecurityController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Controllers/UsersController.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/AccountSecurityResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/ChangeEmailRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/CurrentUserResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/UpdateAvatarRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/UpdateNotificationPreferencesRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/UpdatePreferencesRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/UpdateProfileRequest.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/UserPreferencesResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/DTOs/UserProfileResponse.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Entities/UserNotificationPreferences.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Entities/UserPreferences.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Entities/UserSession.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Services/IUserPreferencesService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Services/IUserProfileService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Services/IUserSecurityService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Services/UserPreferencesService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Services/UserProfileService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Users/Services/UserSecurityService.cs,0,EMPTY,01-MOSTAFA-AUTH-USERS.md
+Modules/Workspaces/Controllers/WorkspaceArchiveController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Controllers/WorkspaceInvitationsController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Controllers/WorkspaceMembersController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Controllers/WorkspaceSettingsController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Controllers/WorkspacesController.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/AcceptWorkspaceInvitationRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/ArchiveWorkspaceRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/ChangeWorkspaceMemberRoleRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/CreateWorkspaceRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/InviteWorkspaceMemberRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/UpdateWorkspaceRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/UpdateWorkspaceSettingsRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/WorkspaceDetailsResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/WorkspaceInvitationResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/WorkspaceListRequest.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/WorkspaceMemberResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/WorkspaceResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/DTOs/WorkspaceSummaryResponse.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Entities/Workspace.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Entities/WorkspaceInvitation.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Entities/WorkspaceMember.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Entities/WorkspaceSettings.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/IWorkspaceInvitationService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/IWorkspaceMemberService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/IWorkspaceService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/IWorkspaceSettingsService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/WorkspaceInvitationService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/WorkspaceMemberService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/WorkspaceService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Services/WorkspaceSettingsService.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Validators/CreateWorkspaceRequestValidator.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Validators/InviteWorkspaceMemberRequestValidator.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Modules/Workspaces/Validators/UpdateWorkspaceRequestValidator.cs,0,EMPTY,02-AHMED-WORKSPACES-PROJECTS.md
+Program.cs,3076,PRESENT,Mostafa / shared review
+Properties/launchSettings.json,644,PRESENT,Mostafa / shared review
+TaskFlow.Api.csproj,1035,PRESENT,Mostafa / shared review
+TaskFlow.Api.csproj.user,238,PRESENT,Mostafa / shared review
+TaskFlow.Api.http,137,PRESENT,Mostafa / shared review
+WeatherForecast.cs,292,PRESENT,Mostafa / shared review
+appsettings.Development.json,127,PRESENT,Mostafa / shared review
+appsettings.json,319,PRESENT,Mostafa / shared review
