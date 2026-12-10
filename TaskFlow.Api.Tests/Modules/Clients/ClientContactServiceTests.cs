@@ -173,4 +173,45 @@ public sealed class ClientContactServiceTests
         Assert.NotNull(result);
         Assert.Empty(result!);
     }
+
+
+    [Fact]
+    public async Task Mutations_StayScopedToTheClientAndWorkspace()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var otherWorkspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        var siblingClient = NewClient(workspaceId);
+        var foreignClient = NewClient(otherWorkspaceId);
+        var contact = new ClientContact
+        {
+            ClientId = client.Id, Name = "Contact", Email = "contact@example.com",
+            NormalizedEmail = "CONTACT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.AddRange(client, siblingClient, foreignClient);
+        db.Add(contact);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db,
+            new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var foreignCreate = await service.CreateAsync(otherWorkspaceId, foreignClient.Id,
+            new CreateClientContactRequest("Foreign", "foreign@example.com", null, null), CancellationToken.None);
+        var siblingUpdate = await service.UpdateAsync(workspaceId, siblingClient.Id, contact.Id,
+            new UpdateClientContactRequest("Changed", "changed@example.com", null, null), CancellationToken.None);
+        var siblingDelete = await service.DeleteAsync(workspaceId, siblingClient.Id, contact.Id, CancellationToken.None);
+
+        Assert.Null(foreignCreate);
+        Assert.Null(siblingUpdate);
+        Assert.False(siblingDelete);
+
+        var persisted = await db.Set<ClientContact>().SingleAsync();
+        Assert.Equal(client.Id, persisted.ClientId);
+        Assert.Equal("Contact", persisted.Name);
+        Assert.Equal("CONTACT@EXAMPLE.COM", persisted.NormalizedEmail);
+        Assert.Empty(await db.ClientActivityEvents.ToListAsync());
+    }
+
 }
