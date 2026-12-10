@@ -65,6 +65,100 @@ public sealed class ClientsControllerTests
     }
 
     [Fact]
+    public async Task Get_ReturnsNotFoundWhenClientDoesNotExist()
+    {
+        var service = new RecordingClientService { ReturnMissing = true };
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.Get(workspaceId, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.IsType<NotFoundResult>(result.Result);
+        Assert.Equal(1, service.GetCalls);
+    }
+
+    [Fact]
+    public async Task Create_ReturnsCreatedAtActionForNewClient()
+    {
+        var service = new RecordingClientService();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.Create(workspaceId,
+            new CreateClientRequest("Client", "Company", "client@example.com", null, null, null),
+            CancellationToken.None);
+
+        Assert.IsType<CreatedAtActionResult>(result.Result);
+        Assert.Equal(1, service.CreateCalls);
+    }
+
+    [Fact]
+    public async Task Create_MapsDuplicateClientToConflict()
+    {
+        var service = new RecordingClientService { ThrowConflict = true };
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.Create(workspaceId,
+            new CreateClientRequest("Client", "Company", "client@example.com", null, null, null),
+            CancellationToken.None);
+
+        Assert.IsType<ConflictObjectResult>(result.Result);
+        Assert.Equal(1, service.CreateCalls);
+    }
+
+    [Fact]
+    public async Task Update_MapsDuplicateClientToConflict()
+    {
+        var service = new RecordingClientService { ThrowConflict = true };
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.Update(workspaceId, Guid.NewGuid(),
+            new UpdateClientRequest("Client", "Company", "client@example.com", null, null, null),
+            CancellationToken.None);
+
+        Assert.IsType<ConflictObjectResult>(result.Result);
+        Assert.Equal(1, service.UpdateCalls);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Archive_MapsServiceOutcome(bool archived)
+    {
+        var service = new RecordingClientService { ArchivedResult = archived };
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.Archive(workspaceId, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(archived ? typeof(NoContentResult) : typeof(NotFoundResult), result.GetType());
+        Assert.Equal(1, service.ArchiveCalls);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Restore_MapsServiceOutcome(bool restored)
+    {
+        var service = new RecordingClientService { ArchivedResult = restored };
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.Restore(workspaceId, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(restored ? typeof(NoContentResult) : typeof(NotFoundResult), result.GetType());
+        Assert.Equal(1, service.ArchiveCalls);
+    }
+
+    [Fact]
     public async Task List_ReturnsForbidWhenWorkspaceClaimDoesNotMatchRoute()
     {
         var service = new RecordingClientService();
