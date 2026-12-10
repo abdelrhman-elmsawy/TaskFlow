@@ -28,6 +28,55 @@ public sealed class ClientServiceTests
     };
 
     [Fact]
+    public async Task ListAsync_UsesStableOrderingAndReturnsCorrectPageMetadata()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var createdAt = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+        var first = NewClient(workspaceId, "First Client", createdAt);
+        first.Id = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        var second = NewClient(workspaceId, "Second Client", createdAt);
+        second.Id = Guid.Parse("00000000-0000-0000-0000-000000000002");
+        var third = NewClient(workspaceId, "Third Client", createdAt);
+        third.Id = Guid.Parse("00000000-0000-0000-0000-000000000003");
+        db.Clients.AddRange(third, first, second);
+        await db.SaveChangesAsync();
+
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var firstPage = await service.ListAsync(workspaceId, null, "all", 1, 2, CancellationToken.None);
+        var secondPage = await service.ListAsync(workspaceId, null, "all", 2, 2, CancellationToken.None);
+
+        Assert.Equal(3, firstPage.TotalCount);
+        Assert.Equal(1, firstPage.Page);
+        Assert.Equal(2, firstPage.PageSize);
+        Assert.Equal(new[] { first.Id, second.Id }, firstPage.Items.Select(x => x.Id));
+        Assert.Equal(3, secondPage.TotalCount);
+        Assert.Equal(new[] { third.Id }, secondPage.Items.Select(x => x.Id));
+    }
+
+    [Fact]
+    public async Task ListAsync_TrimsSearchAndMatchesNormalizedEmailCaseInsensitively()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId, "Email Match", DateTime.UtcNow);
+        client.Email = "Person@Example.com";
+        client.NormalizedEmail = "PERSON@EXAMPLE.COM";
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await service.ListAsync(workspaceId, "  person@example.COM  ", "all", 1, 10, CancellationToken.None);
+
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal(client.Id, Assert.Single(result.Items).Id);
+    }
+
+    [Fact]
     public async Task ListAsync_FiltersByWorkspaceAndSearch_AndBoundsPagination()
     {
         await using var db = CreateDb();
