@@ -6,6 +6,8 @@ on:
       - "TaskFlow.Api/**"
       - "TaskFlow.Api.Tests/**"
       - ".github/workflows/taskflow-api-build.yml"
+      - "frontend/js/services/api/**"
+      - "frontend/tests/**"
   pull_request:
     paths:
       - "TaskFlow.Api/**"
@@ -17,6 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Eman frontend API adapter tests
+        run: node --test frontend/tests/clients-api-service.test.mjs
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:

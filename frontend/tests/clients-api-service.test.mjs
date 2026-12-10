@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const source = await readFile(new URL("../js/services/api/clients-service.js", import.meta.url), "utf8");
+
+function loadAdapter(fetchImpl) {
+  const window = { fetch: fetchImpl };
+  vm.runInNewContext(source, { window, URLSearchParams, encodeURIComponent, Error, TypeError });
+  return window.TaskFlowClientsApi;
+}
+
+const workspaceId = "9f3c7d2a-8b41-4d16-9a52-3c7e1b5d8f20";
+
+test("refuses requests until real identity configuration is supplied", async () => {
+  const api = loadAdapter(async () => { throw new Error("fetch must not run"); });
+  await assert.rejects(api.clients.list(), (error) => error.status === 0);
+});
+
+test("sends authenticated workspace-scoped client list requests", async () => {
+  let captured;
+  const api = loadAdapter(async (url, options) => {
+    captured = { url, options };
+    return {
+      status: 200,
+      ok: true,
+      headers: { get: () => "application/json" },
+      json: async () => ({ items: [], page: 2, pageSize: 5, totalCount: 0 })
+    };
+  });
+  api.configure({
+    baseUrl: "https://api.example.test///",
+    getAccessToken: () => "ephemeral-access-token",
+    getWorkspaceId: () => workspaceId
+  });
+
+  const result = await api.clients.list({ search: "Acme", status: "active", page: 2, pageSize: 5 });
+  assert.equal(result.totalCount, 0);
+  assert.equal(captured.url, "https://api.example.test/api/v1/workspaces/" + workspaceId + "/clients?status=active&page=2&pageSize=5&search=Acme");
+  assert.equal(captured.options.headers.Authorization, "Bearer ephemeral-access-token");
+  assert.equal(captured.options.method, "GET");
+});
+
+test("posts client data and returns the server response", async () => {
+  let captured;
+  const api = loadAdapter(async (url, options) => {
+    captured = { url, options };
+    return {
+      status: 201,
+      ok: true,
+      headers: { get: () => "application/json" },
+      json: async () => ({ id: "client-guid", name: "Acme" })
+    };
+  });
+  api.configure({
+    baseUrl: "https://api.example.test",
+    getAccessToken: () => "access-token",
+    getWorkspaceId: () => workspaceId
+  });
+  const body = {
+    name: "Acme Contact",
+    company: "Acme",
+    email: "contact@acme.test",
+    relationship: "corporate"
+  };
+  const result = await api.clients.create(body);
+  assert.equal(result.id, "client-guid");
+  assert.equal(captured.options.method, "POST");
+  assert.deepEqual(JSON.parse(captured.options.body), body);
+  assert.equal(captured.options.headers["Content-Type"], "application/json");
+});
+
+test("surfaces API authorization errors without substituting demo data", async () => {
+  const api = loadAdapter(async () => ({
+    status: 401,
+    ok: false,
+    headers: { get: () => "application/json" },
+    json: async () => ({ error: "Unauthorized" })
+  }));
+  api.configure({
+    baseUrl: "https://api.example.test",
+    getAccessToken: () => "expired-token",
+    getWorkspaceId: () => workspaceId
+  });
+  await assert.rejects(api.clients.list(), (error) =>
+    error.status === 401 && error.message === "Unauthorized"
+  );
+});
+
+test("does not call the API when no authenticated token is available", async () => {
+  let called = false;
+  const api = loadAdapter(async () => { called = true; });
+  api.configure({
+    baseUrl: "https://api.example.test",
+    getAccessToken: () => null,
+    getWorkspaceId: () => workspaceId
+  });
+  await assert.rejects(api.clients.list(), (error) => error.status === 401);
+  assert.equal(called, false);
+});
