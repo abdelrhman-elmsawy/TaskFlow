@@ -107,4 +107,53 @@ public sealed class ClientActivityServiceTests
         Assert.Equal(actorId, activity.ActorUserId);
         Assert.Equal("ClientCreated", activity.Action);
     }
+
+
+    [Theory]
+    [InlineData("ClientCreated")]
+    [InlineData("ClientUpdated")]
+    [InlineData("ClientArchived")]
+    [InlineData("ClientRestored")]
+    [InlineData("ContactCreated")]
+    [InlineData("ContactUpdated")]
+    [InlineData("ContactDeleted")]
+    public async Task AddAsync_AcceptsEveryPersistedActivityAction(string action)
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        await new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId))
+            .AddAsync(workspaceId, client.Id, action, CancellationToken.None);
+
+        var activity = Assert.Single(db.ChangeTracker.Entries<ClientActivityEvent>()
+            .Where(x => x.State == EntityState.Added));
+        Assert.Equal(action, activity.Entity.Action);
+        Assert.Equal(actorId, activity.Entity.ActorUserId);
+    }
+
+    [Theory]
+    [InlineData("clientcreated")]
+    [InlineData("ClientCreated ")]
+    [InlineData("ProjectUpdated")]
+    [InlineData("")]
+    public async Task AddAsync_RejectsActionsOutsideTheExactAllowList(string action)
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        var service = new ClientActivityService(db, new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.AddAsync(workspaceId, client.Id, action, CancellationToken.None));
+
+        Assert.Empty(await db.ClientActivityEvents.ToListAsync());
+    }
+
 }
