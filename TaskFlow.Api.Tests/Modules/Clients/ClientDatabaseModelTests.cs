@@ -53,4 +53,24 @@ public sealed class ClientDatabaseModelTests
         Assert.Contains(entity.GetCheckConstraints(), x =>
             x.Name == "CK_ClientActivityEvents_Action");
     }
+
+    [Fact]
+    public void ActivityModel_RestrictsClientDeletionAndIndexesWorkspaceClientTimeline()
+    {
+        using var db = CreateDb();
+        var entity = Entity<ClientActivityEvent>(db);
+        var clientForeignKey = entity.GetForeignKeys().Single(x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { "ClientId" }));
+
+        Assert.Equal(DeleteBehavior.Restrict, clientForeignKey.DeleteBehavior);
+        Assert.Contains(entity.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(
+                new[] { "WorkspaceId", "ClientId", "OccurredAtUtc" }));
+        Assert.Contains(entity.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(
+                new[] { "WorkspaceId", "OccurredAtUtc" }));
+        Assert.Contains(entity.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { "ActorUserId" }));
+        Assert.Equal(1000, entity.FindProperty(nameof(ClientActivityEvent.MetadataJson))!.GetMaxLength());
+    }
 }
