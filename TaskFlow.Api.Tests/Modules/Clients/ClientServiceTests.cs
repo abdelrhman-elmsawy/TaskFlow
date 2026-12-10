@@ -113,10 +113,10 @@ public sealed class ClientServiceTests
         var service = new ClientService(db, new NoOpClientActivityService(),
             new TestCurrentUser(actorId, workspaceId));
 
-        Assert.Null(await service.GetAsync(Guid.NewGuid(), client.Id, CancellationToken.None));
-        Assert.Null(await service.UpdateAsync(Guid.NewGuid(), client.Id,
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.GetAsync(Guid.NewGuid(), client.Id, CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.UpdateAsync(Guid.NewGuid(), client.Id,
             new UpdateClientRequest("Changed", "Example Ltd", "changed@example.com", null, null, null), CancellationToken.None));
-        Assert.False(await service.SetArchivedAsync(Guid.NewGuid(), client.Id, true, CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.SetArchivedAsync(Guid.NewGuid(), client.Id, true, CancellationToken.None));
 
         var updated = await service.UpdateAsync(workspaceId, client.Id,
             new UpdateClientRequest("Changed Client", "Example Ltd", "changed@example.com", null, null, null), CancellationToken.None);
