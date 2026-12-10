@@ -175,4 +175,64 @@ public sealed class ClientServiceTests
         Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, false, CancellationToken.None));
         Assert.Equal("active", (await db.Clients.SingleAsync()).Status);
     }
+
+    [Fact]
+    public async Task UpdateAsync_RejectsDuplicateEmailWithoutMutatingClientOrWritingAudit()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var original = NewClient(workspaceId, "Original Client", DateTime.UtcNow);
+        var duplicate = NewClient(workspaceId, "Existing Client", DateTime.UtcNow.AddMinutes(-1));
+        duplicate.Email = "taken@example.com";
+        duplicate.NormalizedEmail = "TAKEN@EXAMPLE.COM";
+        db.Clients.AddRange(original, duplicate);
+        await db.SaveChangesAsync();
+
+        var service = new ClientService(db,
+            new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId)),
+            new TestCurrentUser(actorId, workspaceId));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateAsync(
+            workspaceId, original.Id,
+            new UpdateClientRequest("Changed Client", "Changed Ltd", "taken@example.com", null, null, null),
+            CancellationToken.None));
+
+        var unchanged = await db.Clients.SingleAsync(x => x.Id == original.Id);
+        Assert.Equal("Original Client", unchanged.Name);
+        Assert.Equal(original.Email, unchanged.Email);
+        Assert.Equal(original.NormalizedEmail, unchanged.NormalizedEmail);
+        Assert.Empty(await db.ClientActivityEvents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task UpdateAsync_PersistsClientChangesAndAuditEventTogether()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = NewClient(workspaceId, "Original Client", DateTime.UtcNow);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        var service = new ClientService(db,
+            new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId)),
+            new TestCurrentUser(actorId, workspaceId));
+
+        var updated = await service.UpdateAsync(workspaceId, client.Id,
+            new UpdateClientRequest("Updated Client", "Updated Ltd", "updated@example.com", "  ", "Director", null),
+            CancellationToken.None);
+
+        var saved = await db.Clients.SingleAsync(x => x.Id == client.Id);
+        var audit = await db.ClientActivityEvents.SingleAsync();
+        Assert.Equal("Updated Client", updated!.Name);
+        Assert.Equal("UPDATED@EXAMPLE.COM", saved.NormalizedEmail);
+        Assert.Null(saved.Phone);
+        Assert.Equal("Director", saved.JobTitle);
+        Assert.Equal(client.Id, audit.ClientId);
+        Assert.Equal(workspaceId, audit.WorkspaceId);
+        Assert.Equal(actorId, audit.ActorUserId);
+        Assert.Equal("ClientUpdated", audit.Action);
+    }
+
 }
