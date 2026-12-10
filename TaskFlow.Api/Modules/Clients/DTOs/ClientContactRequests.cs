@@ -10,7 +10,7 @@ public sealed record CreateClientContactRequest(
     bool IsPrimary = false);
 
 public sealed record UpdateClientContactRequest(
-    [property: Required, StringLength(160, MinimumLength = 2)] string Name,
+    [property: Required, StringLength(160, MinimumLength = 2), RegularExpression(@".*\S.*")] string Name,
     [property: Required, EmailAddress, StringLength(254)] string Email,
     [property: StringLength(40)] string? Phone,
     [property: StringLength(120)] string? JobTitle,
