@@ -18,5 +18,9 @@ public sealed class ClientContactConfiguration : IEntityTypeConfiguration<Client
         builder.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(x => new { x.ClientId, x.NormalizedEmail }).IsUnique();
         builder.HasIndex(x => new { x.ClientId, x.IsPrimary });
+        // SQL Server enforces at most one primary contact per client, including concurrent writes.
+        builder.HasIndex(x => x.ClientId)
+            .IsUnique()
+            .HasFilter("[IsPrimary] = 1");
     }
 }
