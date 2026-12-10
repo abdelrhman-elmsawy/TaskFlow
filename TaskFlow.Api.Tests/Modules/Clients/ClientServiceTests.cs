@@ -58,8 +58,9 @@ public sealed class ClientServiceTests
 
         Assert.Equal("Client@Example.com", created.Email);
         Assert.Equal("CLIENT@EXAMPLE.COM", (await db.Clients.SingleAsync()).NormalizedEmail);
+        var createdWorkspaceId = (await db.Clients.SingleAsync()).WorkspaceId;
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(
-            (await db.Clients.SingleAsync()).WorkspaceId, Guid.NewGuid(),
+            createdWorkspaceId, Guid.NewGuid(),
             Request("client@example.com", "Another Client"), CancellationToken.None));
     }
 
