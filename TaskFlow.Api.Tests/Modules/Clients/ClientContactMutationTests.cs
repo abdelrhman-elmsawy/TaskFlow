@@ -17,6 +17,17 @@ public sealed class ClientContactMutationTests
     }
 
     [Fact]
+    public async Task DeleteAsync_RejectsUnauthenticatedActor()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var service = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId, authenticated: false));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.DeleteAsync(workspaceId, Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
+    }
+
+    [Fact]
     public async Task UpdateAsync_ChangesContactAndMaintainsSinglePrimary()
     {
         await using var db = CreateDb();
@@ -43,7 +54,7 @@ public sealed class ClientContactMutationTests
         db.AddRange(first, second);
         await db.SaveChangesAsync();
 
-        var updated = await new ClientContactService(db, new NoOpClientActivityService()).UpdateAsync(workspaceId, client.Id, second.Id,
+        var updated = await new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId)).UpdateAsync(workspaceId, client.Id, second.Id,
             new UpdateClientContactRequest("Second Updated", "second.updated@example.com", null, "Director", true),
             CancellationToken.None);
 
@@ -76,7 +87,7 @@ public sealed class ClientContactMutationTests
         db.Add(contact);
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db, new NoOpClientActivityService());
+        var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
         Assert.False(await service.DeleteAsync(Guid.NewGuid(), client.Id, contact.Id, CancellationToken.None));
         Assert.True(await service.DeleteAsync(workspaceId, client.Id, contact.Id, CancellationToken.None));
         Assert.Empty(await db.Set<ClientContact>().ToListAsync());

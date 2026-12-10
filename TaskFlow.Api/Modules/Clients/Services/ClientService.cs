@@ -13,6 +13,7 @@ public sealed class ClientService(
 {
     public async Task<ClientListResponse> ListAsync(Guid workspaceId, string? search, string? status, int page, int pageSize, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         if (page < 1 || pageSize is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(page), "Page must be positive and pageSize must be between 1 and 100.");
         if (search?.Length > 120)
@@ -37,6 +38,7 @@ public sealed class ClientService(
 
     public async Task<ClientResponse?> GetAsync(Guid workspaceId, Guid clientId, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         var client = await db.Clients.AsNoTracking()
             .FirstOrDefaultAsync(x => x.WorkspaceId == workspaceId && x.Id == clientId, ct);
         return client is null ? null : ToResponse(client);
@@ -76,6 +78,7 @@ public sealed class ClientService(
 
     public async Task<ClientResponse?> UpdateAsync(Guid workspaceId, Guid clientId, UpdateClientRequest request, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         var client = await db.Clients.FirstOrDefaultAsync(x => x.WorkspaceId == workspaceId && x.Id == clientId, ct);
         if (client is null) return null;
         var normalizedEmail = request.Email.Trim().ToUpperInvariant();
@@ -97,6 +100,7 @@ public sealed class ClientService(
 
     public async Task<bool> SetArchivedAsync(Guid workspaceId, Guid clientId, bool archived, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         var client = await db.Clients.FirstOrDefaultAsync(x => x.WorkspaceId == workspaceId && x.Id == clientId, ct);
         if (client is null) return false;
         var nextStatus = archived ? "archived" : "active";
@@ -108,6 +112,12 @@ public sealed class ClientService(
         await activity.AddAsync(workspaceId, clientId, archived ? "ClientArchived" : "ClientRestored", ct);
         await db.SaveChangesAsync(ct);
         return true;
+    }
+
+    private void EnsureWorkspaceActor(Guid workspaceId)
+    {
+        if (!currentUser.IsAuthenticated || currentUser.UserId is not Guid || currentUser.WorkspaceId != workspaceId)
+            throw new UnauthorizedAccessException("An authenticated workspace actor is required.");
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

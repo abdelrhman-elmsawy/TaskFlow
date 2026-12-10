@@ -1,14 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Api.Data;
+using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Clients.DTOs;
 using TaskFlow.Api.Modules.Clients.Entities;
 
 namespace TaskFlow.Api.Modules.Clients.Services;
 
-public sealed class ClientContactService(TaskFlowDbContext db, IClientActivityService activity) : IClientContactService
+public sealed class ClientContactService(TaskFlowDbContext db, IClientActivityService activity, ICurrentUserService currentUser) : IClientContactService
 {
     public async Task<IReadOnlyList<ClientContactResponse>?> ListAsync(Guid workspaceId, Guid clientId, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         if (!await db.Clients.AnyAsync(x => x.Id == clientId && x.WorkspaceId == workspaceId, ct)) return null;
         return await db.Set<ClientContact>().AsNoTracking()
             .Where(x => x.ClientId == clientId)
@@ -18,6 +20,7 @@ public sealed class ClientContactService(TaskFlowDbContext db, IClientActivitySe
 
     public async Task<ClientContactResponse?> CreateAsync(Guid workspaceId, Guid clientId, CreateClientContactRequest request, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         var client = await db.Clients.FirstOrDefaultAsync(x => x.Id == clientId && x.WorkspaceId == workspaceId, ct);
         if (client is null) return null;
         var normalizedEmail = request.Email.Trim().ToUpperInvariant();
@@ -45,6 +48,7 @@ public sealed class ClientContactService(TaskFlowDbContext db, IClientActivitySe
 
     public async Task<ClientContactResponse?> UpdateAsync(Guid workspaceId, Guid clientId, Guid contactId, UpdateClientContactRequest request, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         var contact = await db.Set<ClientContact>().FirstOrDefaultAsync(x =>
             x.Id == contactId && x.ClientId == clientId &&
             db.Clients.Any(c => c.Id == clientId && c.WorkspaceId == workspaceId), ct);
@@ -69,6 +73,7 @@ public sealed class ClientContactService(TaskFlowDbContext db, IClientActivitySe
 
     public async Task<bool> DeleteAsync(Guid workspaceId, Guid clientId, Guid contactId, CancellationToken ct)
     {
+        EnsureWorkspaceActor(workspaceId);
         var contact = await db.Set<ClientContact>().FirstOrDefaultAsync(x =>
             x.Id == contactId && x.ClientId == clientId &&
             db.Clients.Any(c => c.Id == clientId && c.WorkspaceId == workspaceId), ct);
@@ -77,6 +82,12 @@ public sealed class ClientContactService(TaskFlowDbContext db, IClientActivitySe
         await activity.AddAsync(workspaceId, clientId, "ContactDeleted", ct);
         await db.SaveChangesAsync(ct);
         return true;
+    }
+
+    private void EnsureWorkspaceActor(Guid workspaceId)
+    {
+        if (!currentUser.IsAuthenticated || currentUser.UserId is not Guid || currentUser.WorkspaceId != workspaceId)
+            throw new UnauthorizedAccessException("An authenticated workspace actor is required.");
     }
 
     private async Task ClearPrimaryAsync(Guid clientId, CancellationToken ct, Guid? exceptId = null)

@@ -34,9 +34,25 @@ public sealed class ClientContactServiceTests
             NormalizedEmail = "PRIMARY@EXAMPLE.COM", IsPrimary = true, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db, new NoOpClientActivityService());
+        var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
         var result = await service.ListAsync(Guid.NewGuid(), client.Id, CancellationToken.None);
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task ListAsync_RejectsUnauthenticatedOrMismatchedWorkspaceActor()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var service = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId, authenticated: false));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.ListAsync(workspaceId, Guid.NewGuid(), CancellationToken.None));
+
+        var mismatched = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            mismatched.ListAsync(workspaceId, Guid.NewGuid(), CancellationToken.None));
     }
 
     [Fact]
@@ -50,7 +66,7 @@ public sealed class ClientContactServiceTests
             NormalizedEmail = "OLD@EXAMPLE.COM", IsPrimary = true, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db, new NoOpClientActivityService());
+        var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
         var created = await service.CreateAsync(workspaceId, client.Id,
             new CreateClientContactRequest("New Primary", "new@example.com", null, "Director", true), CancellationToken.None);
 
@@ -71,7 +87,7 @@ public sealed class ClientContactServiceTests
             NormalizedEmail = "PERSON@EXAMPLE.COM", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
         await db.SaveChangesAsync();
 
-        var service = new ClientContactService(db, new NoOpClientActivityService());
+        var service = new ClientContactService(db, new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(workspaceId, client.Id,
             new CreateClientContactRequest("Duplicate", "PERSON@example.com", null, null), CancellationToken.None));
     }
@@ -86,7 +102,7 @@ public sealed class ClientContactServiceTests
         db.Clients.Add(client);
         await db.SaveChangesAsync();
         var activity = new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId));
-        var service = new ClientContactService(db, activity);
+        var service = new ClientContactService(db, activity, new TestCurrentUser(actorId, workspaceId));
 
         var contact = await service.CreateAsync(workspaceId, client.Id,
             new CreateClientContactRequest("Contact", "contact@example.com", null, null), CancellationToken.None);

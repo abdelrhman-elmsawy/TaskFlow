@@ -57,6 +57,7 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
             return result is null ? NotFound() : Ok(result);
         }
         catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
     }
 
     [HttpPost("{clientId:guid}/archive")]
