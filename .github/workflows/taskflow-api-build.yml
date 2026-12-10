@@ -1,0 +1,24 @@
+name: TaskFlow API Build
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TaskFlow.Api/**"
+      - ".github/workflows/taskflow-api-build.yml"
+  pull_request:
+    paths:
+      - "TaskFlow.Api/**"
+      - ".github/workflows/taskflow-api-build.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore TaskFlow.Api/TaskFlow.Api.csproj
+      - name: Build
+        run: dotnet build TaskFlow.Api/TaskFlow.Api.csproj --configuration Release --no-restore
