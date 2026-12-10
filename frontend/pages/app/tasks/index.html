@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="tf-app-root tf-app-v2">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex" />
+
+        <title>Tasks — TaskFlow</title>
+
+        <link rel="icon" href="../../../public/assets/branding/logo-mark.png" type="image/png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+        <script src="../../../js/core/theme-init.js"></script>
+
+        <link rel="stylesheet" href="../../../css/foundation/tokens.css" />
+        <link rel="stylesheet" href="../../../css/foundation/base.css" />
+        <link rel="stylesheet" href="../../../css/components/buttons.css" />
+        <link rel="stylesheet" href="../../../css/components/form-fields.css" />
+        <link rel="stylesheet" href="../../../css/components/password-fields.css" />
+        <link rel="stylesheet" href="../../../css/components/form-feedback.css" />
+        <link rel="stylesheet" href="../../../css/components/toggles.css" />
+        <link rel="stylesheet" href="../../../css/components/segmented-control.css" />
+        <link rel="stylesheet" href="../../../css/components/modal.css" />
+        <link rel="stylesheet" href="../../../css/layouts/app-shell.css" />
+        <link rel="stylesheet" href="../../../css/layouts/settings-layout.css" />
+        <link rel="stylesheet" href="../../../css/components/settings-navigation.css" />
+        <link rel="stylesheet" href="../../../css/components/profile-summary.css" />
+        <link rel="stylesheet" href="../../../css/pages/app/overview.css" />
+        <link rel="stylesheet" href="../../../css/pages/app/modules.css" />
+        <link rel="stylesheet" href="../../../css/responsive/settings-responsive.css" />
+        <link rel="stylesheet" href="../../../css/layouts/app-shell-v2.css" />
+        <link rel="stylesheet" href="../../../css/components/tasks.css" />
+        <link rel="stylesheet" href="../../../css/pages/tasks/index.css" />
+    </head>
+
+    <body data-module="tasks">
+        <a class="tf-visually-hidden" href="#all-tasks">Skip to content</a>
+
+        <div class="tf-app">
+            <aside class="tf-sidebar" id="app-sidebar" aria-label="Main navigation">
+                <a class="tf-sidebar__brand tf-logo-link tf-logo-link--on-dark-surface" href="../../../index.html" aria-label="TaskFlow home">
+                    <img class="tf-logo tf-logo--on-light tf-logo--sidebar" src="../../../public/assets/branding/logo.png" width="217" height="60" alt="TaskFlow — Plan, Organize, Achieve"><img class="tf-logo tf-logo--on-dark tf-logo--sidebar" src="../../../public/assets/branding/logo-light.png" width="217" height="60" alt="" aria-hidden="true">
+                </a>
+
+                <button class="tf-sidebar__close" type="button" id="sidebar-close" aria-label="Close navigation">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+
+                <nav>
+                    <ul class="tf-sidebar__nav">
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/dashboard/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3.5 11 12 4l8.5 7" />
+                                    <path d="M5.5 9.5V20h13V9.5" />
+                                    <path d="M10 20v-5.5h4V20" />
+                                </svg>
+                                Overview
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/workspaces/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" />
+                                    <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" />
+                                    <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" />
+                                    <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" />
+                                </svg>
+                                Workspace
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/projects/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m12 3 9 5-9 5-9-5Z" />
+                                    <path d="m3 12.5 9 5 9-5" />
+                                    <path d="m3 16.5 9 5 9-5" />
+                                </svg>
+                                Projects
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/tasks/index.html" aria-current="page">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+                                    <path d="m8 12.3 3 3 5.5-6" />
+                                </svg>
+                                Tasks
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/calendar/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+                                    <path d="M3.5 10h17" />
+                                    <path d="M8 3v4M16 3v4" />
+                                </svg>
+                                Calendar
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/time-tracking/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="13.5" r="7.5" />
+                                    <path d="M12 9.5v4l2.5 1.5" />
+                                    <path d="M9.5 2.5h5" />
+                                </svg>
+                                Time Tracking
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/team/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="9" cy="8" r="3.5" />
+                                    <path d="M2.5 20c.6-3.4 3-5.3 6.5-5.3s5.9 1.9 6.5 5.3" />
+                                    <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8" />
+                                    <path d="M18 14.9c2 .6 3.2 2.2 3.5 5.1" />
+                                </svg>
+                                Team
+                            </a>
+                        </li>
+
+                        <li>
+                            <span class="tf-sidebar__link tf-sidebar__link--soon" id="nav-clients" aria-disabled="true" title="Clients is coming soon" data-route="../clients/index.html" data-route-status="pending">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+                                    <path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7" />
+                                    <path d="M3 12.5h18" />
+                                    <path d="M10.5 12.5v2h3v-2" />
+                                </svg>
+                                Clients
+                            </span>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/reports/index.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+                                    <path d="M14 3v5h5" />
+                                    <path d="M9 17v-2M12 17v-4M15 17v-6" />
+                                </svg>
+                                Reports
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="tf-sidebar__link" href="../../../pages/app/settings/profile.html">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+                                </svg>
+                                Settings
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="tf-workspace-switch">
+                    <button
+                        class="tf-workspace-switch__button"
+                        type="button"
+                        id="workspace-menu-button"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        aria-controls="workspace-menu"
+                    >
+                        <span class="tf-workspace-switch__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="7" width="18" height="13" rx="2.5" />
+                                <path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7" />
+                                <path d="M3 12.5h18" />
+                            </svg>
+                        </span>
+
+                        <span class="tf-workspace-switch__text">
+                            <span class="tf-workspace-switch__name" data-shell="workspaceName">My Workspace</span>
+                            <span class="tf-workspace-switch__type" data-shell="workspaceType">Personal</span>
+                        </span>
+
+                        <svg class="tf-workspace-switch__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    <div
+                        class="tf-workspace-menu"
+                        id="workspace-menu"
+                        role="dialog"
+                        aria-labelledby="workspace-menu-title"
+                        hidden
+                    >
+                        <header class="tf-workspace-menu__header">
+                            <h2 class="tf-workspace-menu__title" id="workspace-menu-title">Switch Workspace</h2>
+                            <p class="tf-workspace-menu__text">Choose where you want to work.</p>
+                        </header>
+
+                <!-- Page Header: Title, Count Pill, Subtitle, List/Board Switcher, + Create Task -->
+                <section class="page-header" aria-labelledby="pageHeading">
+                    <div>
+                        <div class="page-title-row">
+                            <h1 id="pageHeading" class="page-title">All Tasks</h1>
+                            <span class="task-count-pill" aria-live="polite" data-total-badge>24 Tasks</span>
+                        </div>
+                        <p class="page-subtitle">View and manage every task across your accessible projects.</p>
+                    </div>
+
+                    <div class="page-actions">
+                        <div class="view-segmented" role="group" aria-label="Task view switcher">
+                            <button type="button" class="view-seg-btn is-active" aria-pressed="true" data-view-mode="list">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="8" y1="6" x2="21" y2="6"/>
+                                    <line x1="8" y1="12" x2="21" y2="12"/>
+                                    <line x1="8" y1="18" x2="21" y2="18"/>
+                                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                                </svg>
+                                <span>List</span>
+                            </button>
+                            <button type="button" class="view-seg-btn" aria-pressed="false" data-view-mode="board">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+                                    <line x1="9" y1="3" x2="9" y2="21"/>
+                                    <line x1="15" y1="3" x2="15" y2="15"/>
+                                </svg>
+                                <span>Board</span>
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn-primary-forest" data-open-create>
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            <span>Create Task</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Filter & Saved Views Toolbar Card -->
+                <section class="filter-card" aria-label="Task Filters and Sorting">
+                    <div class="filter-row">
+                        <div class="filter-search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <label for="taskSearchInput" class="sr-only">Search tasks</label>
+                            <input id="taskSearchInput" class="filter-search-input" type="search" placeholder="Search tasks..." autocomplete="off" data-filter-search>
+                        </div>
+
+                        <div class="filter-pill-select">
+                            <label for="projectFilter" class="filter-pill-label">Project:</label>
+                            <select id="projectFilter" data-filter-project>
+                                <option value="all">All</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+
+                        <div class="filter-pill-select">
+                            <label for="statusFilter" class="filter-pill-label">Status:</label>
+                            <select id="statusFilter" data-filter-status>
+                                <option value="all">All</option>
+                                <option value="To Do">To Do</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="In Review">In Review</option>
+                                <option value="Done">Done</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+
+                        <div class="filter-pill-select">
+                            <label for="priorityFilter" class="filter-pill-label">Priority:</label>
+                            <select id="priorityFilter" data-filter-priority>
+                                <option value="all">All</option>
+                                <option value="Urgent">Urgent</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+
+                        <div class="filter-pill-select">
+                            <label for="assigneeFilter" class="filter-pill-label">Assignee:</label>
+                            <select id="assigneeFilter" data-filter-assignee>
+                                <option value="all">All</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="filter-row">
+                        <div class="filter-pill-select">
+                            <span class="filter-pill-icon" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="3"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8" y1="2" x2="8" y2="6"/>
+                                    <line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                            </span>
+                            <label for="dueDateFilter" class="filter-pill-label">Due Date:</label>
+                            <select id="dueDateFilter" data-filter-due>
+                                <option value="any">Any time</option>
+                                <option value="overdue">Overdue</option>
+                                <option value="next7">Next 7 Days</option>
+                                <option value="nov2026">November 2026</option>
+                                <option value="dec2026">December 2026</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+
+                        <div class="filter-pill-select">
+                            <label for="sortSelect" class="filter-pill-label">Sort:</label>
+                            <select id="sortSelect" data-sort-select>
+                                <option value="dueDateAsc">Due Date (Nearest)</option>
+                                <option value="dueDateDesc">Due Date (Farthest)</option>
+                                <option value="priorityDesc">Priority (High to Low)</option>
+                                <option value="newest">Newest Created</option>
+                                <option value="updatedDesc">Recently Updated</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+
+                        <div class="filter-pill-select">
+                            <label for="savedViewsSelect" class="filter-pill-label">Saved Views:</label>
+                            <select id="savedViewsSelect" data-saved-views>
+                                <option value="my-tasks">My Tasks</option>
+                            </select>
+                            <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </div>
+
+                        <button type="button" class="reset-filters-btn" data-reset-filters>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                                <polyline points="21 3 21 9 15 9"/>
+                            </svg>
+                            <span>Reset Filters</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Bulk Selection Toolbar -->
+                <section class="bulk-bar is-visible" aria-label="Bulk task actions" data-bulk-bar>
+                    <div class="bulk-bar-left">
+                        <div class="bulk-count-badge">
+                            <span class="bulk-indeterminate-box" aria-hidden="true">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                            </span>
+                            <span data-bulk-count>2 tasks selected</span>
+                        </div>
+
+                        <div class="bulk-action-group">
+                            <button type="button" class="bulk-pill-btn" aria-haspopup="menu" aria-expanded="false" data-bulk-status-btn>
+                                <svg class="accent-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                                    <polyline points="21 3 21 9 15 9"/>
+                                </svg>
+                                <span>Change Status</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="bulk-action-group">
+                            <button type="button" class="bulk-pill-btn" aria-haspopup="menu" aria-expanded="false" data-bulk-assign-btn>
+                                <svg class="accent-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                                <span>Assign</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <button type="button" class="bulk-pill-btn" data-bulk-archive-btn>
+                            <svg class="archive-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="21 8 21 21 3 21 3 8"/>
+                                <rect x="1" y="3" width="22" height="5" rx="1.5"/>
+                                <line x1="10" y1="12" x2="14" y2="12"/>
+                            </svg>
+                            <span>Archive</span>
+                        </button>
+                    </div>
+
+                    <button type="button" class="bulk-clear-btn" data-bulk-clear-btn>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                        <span>Clear Selection</span>
+                    </button>
+                </section>
+
+                <!-- Primary Content Area: List Table OR Kanban Board -->
+                <section aria-label="Task Results" data-list-container>
+                    <div class="table-card">
+                        <div class="table-scroll-wrap">
+                            <table class="tasks-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">
+                                            <label for="selectAllTasks" class="sr-only">Select all visible tasks</label>
+                                            <input id="selectAllTasks" type="checkbox" class="tf-checkbox" data-select-all>
+                                        </th>
+                                        <th scope="col">Task Title</th>
+                                        <th scope="col">Project</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Priority</th>
+                                        <th scope="col">Assignees</th>
+                                        <th scope="col">Due Date</th>
+                                        <th scope="col">Subtasks</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody data-tasks-tbody></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty / No Filter Match State -->
+                        <div class="empty-state" hidden data-empty-state>
+                            <div class="empty-state-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                            </div>
+                            <h2 style="margin:0 0 6px;font-size:17px;color:var(--tf-forest-dark);">No matching tasks found</h2>
+                            <p style="margin:0 0 16px;max-width:400px;color:var(--tf-slate);">No tasks match your current filters or search query. Adjust your criteria or reset all active filters.</p>
+                            <button type="button" class="btn-primary-forest" data-reset-filters>Reset Filters</button>
+                        </div>
+
+                        <!-- Table Pagination Footer -->
+                        <footer class="table-footer" data-table-footer>
+                            <div class="pagination-summary" data-pagination-summary>Showing 1 &ndash; 8 of 24 tasks</div>
+
+                            <div class="pagination-controls">
+                                <div style="display:inline-flex;align-items:center;gap:6px;" data-pagination-buttons></div>
+
+                                <div class="page-size-wrap">
+                                    <label for="pageSizeSelect" class="sr-only">Tasks per page</label>
+                                    <select id="pageSizeSelect" data-page-size>
+                                        <option value="8" selected>8 per page</option>
+                                        <option value="12">12 per page</option>
+                                        <option value="24">24 per page</option>
+                                    </select>
+                                    <svg class="filter-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </footer>
+                    </div>
+                </section>
+
+                <!-- Kanban Board Container (Syncs with Shared Task Store) -->
+                <section aria-label="Kanban Board View" hidden data-board-container>
+                    <div class="kanban-grid" data-kanban-grid></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         FLOATING DROPDOWN POPOVER (Used for Bulk Menus, Row Actions, Workspace)
+         ========================================================================== -->
+    <div class="floating-menu" role="menu" hidden data-floating-menu></div>
+
+    <!-- ==========================================================================
+         CREATE / EDIT TASK MODAL DIALOG
+         ========================================================================== -->
+    <dialog class="tf-dialog" aria-labelledby="taskModalTitle" data-task-dialog>
+        <form method="dialog" novalidate data-task-form>
+            <div class="dialog-header">
+                <h2 id="taskModalTitle" class="dialog-title" data-task-dialog-title>Create New Task</h2>
+                <button type="button" class="row-icon-btn" aria-label="Close modal" data-close-task-dialog>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="dialog-body">
+                <input type="hidden" name="taskId" data-form-id>
+
+                <div class="form-group">
+                    <label for="taskTitleInput" class="form-label">Task Title <span style="color:var(--tf-terracotta);">*</span></label>
+                    <input id="taskTitleInput" name="title" type="text" class="form-control" placeholder="e.g., Finalize homepage design" required aria-describedby="titleErrorText" data-form-title>
+                    <span id="titleErrorText" class="field-error" hidden data-title-error>Task title is required (minimum 3 characters).</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDescInput" class="form-label">Description</label>
+                    <textarea id="taskDescInput" name="description" rows="2" class="form-control" placeholder="Add scope, deliverables, or acceptance criteria..." data-form-desc></textarea>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="taskProjectSelect" class="form-label">Project</label>
+                        <select id="taskProjectSelect" name="projectId" class="form-control" data-form-project></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskStatusSelect" class="form-label">Status</label>
+                        <select id="taskStatusSelect" name="status" class="form-control" data-form-status>
+                            <option value="To Do">To Do</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="In Review">In Review</option>
+                            <option value="Done">Done</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="taskPrioritySelect" class="form-label">Priority</label>
+                        <select id="taskPrioritySelect" name="priority" class="form-control" data-form-priority>
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDueDateInput" class="form-label">Due Date</label>
+                        <input id="taskDueDateInput" name="dueDate" type="date" class="form-control" data-form-due>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <span class="form-label">Assignees</span>
+                    <div class="assignee-picker-grid" data-form-assignees></div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="newSubtaskInput" class="form-label">Subtasks Checklist</label>
+                    <div style="display:flex;gap:8px;margin-bottom:8px;">
+                        <input id="newSubtaskInput" type="text" class="form-control" placeholder="Add a checklist item..." data-new-subtask-input>
+                        <button type="button" class="btn-secondary" data-add-subtask-btn>Add</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:6px;" data-form-subtasks-list></div>
+                </div>
+            </div>
+
+            <div class="dialog-footer">
+                <button type="button" class="btn-secondary" data-close-task-dialog>Cancel</button>
+                <button type="submit" class="btn-primary-forest" data-save-task-btn>Save Task</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ==========================================================================
+         SAVE NAMED VIEW DIALOG
+         ========================================================================== -->
+    <dialog class="tf-dialog" style="width:min(420px,calc(100vw - 24px));" aria-labelledby="saveViewTitle" data-view-dialog>
+        <form method="dialog" novalidate data-view-form>
+            <div class="dialog-header">
+                <h2 id="saveViewTitle" class="dialog-title">Save Current Filter View</h2>
+                <button type="button" class="row-icon-btn" aria-label="Close save view modal" data-close-view-dialog>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="dialog-body">
+                <p style="margin:0 0 12px;font-size:13px;color:var(--tf-slate);">Saved views store your active search, project, status, priority, assignee, and sort settings in local demo state.</p>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="viewNameInput" class="form-label">View Name</label>
+                    <input id="viewNameInput" type="text" class="form-control" placeholder="e.g., Client Review Sprint" required data-view-name-input>
+                    <span class="field-error" hidden data-view-error>Please enter a view name.</span>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn-secondary" data-close-view-dialog>Cancel</button>
+                <button type="submit" class="btn-primary-forest">Save View</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ==========================================================================
+         ACCESSIBLE CONFIRMATION DIALOG (Archive / Delete Side Effects)
+         ========================================================================== -->
+    <dialog class="tf-dialog" style="width:min(420px,calc(100vw - 24px));" aria-labelledby="confirmDialogTitle" data-confirm-dialog>
+        <div class="dialog-header">
+            <h2 id="confirmDialogTitle" class="dialog-title" data-confirm-title>Confirm Action</h2>
+            <button type="button" class="row-icon-btn" aria-label="Close confirmation" data-confirm-cancel>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="dialog-body">
+            <p style="margin:0;font-size:14px;color:var(--tf-charcoal);" data-confirm-message></p>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" class="btn-secondary" data-confirm-cancel>Cancel</button>
+            <button type="button" class="btn-danger" data-confirm-accept>Confirm</button>
+        </div>
+    </dialog>
+
+    <!-- ==========================================================================
+         TASK DETAILS SLIDE-OVER DRAWER (With Subtasks, Timer Slot & Comments)
+         ========================================================================== -->
+    <div class="drawer-backdrop" data-drawer-backdrop></div>
+    <aside class="task-drawer" aria-label="Task Details" aria-hidden="true" data-task-drawer>
+        <div class="dialog-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="status-badge" data-status="In Review" data-drawer-status>In Review</span>
+                <span class="priority-badge" data-priority="High" data-drawer-priority>High</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="btn-secondary" style="min-height:34px;padding:0 12px;font-size:12.5px;" data-drawer-edit-btn>Edit</button>
+                <button type="button" class="row-icon-btn" aria-label="Close task details" data-close-drawer>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="dialog-body" style="flex:1;max-height:none;" data-drawer-content></div>
+    </aside>
+
+    <!-- Live Status Toast Region -->
+    <div class="toast-region" aria-live="polite" data-toast-region></div>
+
+    <!-- ==========================================================================
+         ES6 MODULAR FRONTEND APPLICATION LOGIC
+         ========================================================================== -->
+
+    <script type="module" src="../../../js/pages/tasks/index.js"></script>
+</body>
+</html>
