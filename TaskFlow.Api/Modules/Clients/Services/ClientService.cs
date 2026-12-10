@@ -66,7 +66,11 @@ public sealed class ClientService(
         };
         db.Clients.Add(client);
         await activity.AddAsync(workspaceId, client.Id, "ClientCreated", ct);
-        await db.SaveChangesAsync(ct);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException ex) when (SqlServerConstraintErrors.IsUniqueConstraintViolation(ex))
+        {
+            throw new InvalidOperationException("A client with this email already exists in the workspace.", ex);
+        }
         return ToResponse(client);
     }
 
@@ -83,7 +87,11 @@ public sealed class ClientService(
         client.Notes = Clean(request.Notes); client.Relationship = request.Relationship;
         client.UpdatedAtUtc = DateTime.UtcNow;
         await activity.AddAsync(workspaceId, clientId, "ClientUpdated", ct);
-        await db.SaveChangesAsync(ct);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException ex) when (SqlServerConstraintErrors.IsUniqueConstraintViolation(ex))
+        {
+            throw new InvalidOperationException("A client with this email already exists in the workspace.", ex);
+        }
         return ToResponse(client);
     }
 

@@ -35,7 +35,11 @@ public sealed class ClientContactService(TaskFlowDbContext db, IClientActivitySe
             await ClearPrimaryAsync(clientId, ct);
         db.Add(contact);
         await activity.AddAsync(workspaceId, clientId, "ContactCreated", ct);
-        await db.SaveChangesAsync(ct);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException ex) when (SqlServerConstraintErrors.IsUniqueConstraintViolation(ex))
+        {
+            throw new InvalidOperationException("The contact email or primary-contact state conflicts with another update. Refresh and retry.", ex);
+        }
         return ToResponse(contact);
     }
 
@@ -55,7 +59,11 @@ public sealed class ClientContactService(TaskFlowDbContext db, IClientActivitySe
         contact.UpdatedAtUtc = DateTime.UtcNow;
         if (contact.IsPrimary) await ClearPrimaryAsync(clientId, ct, contactId);
         await activity.AddAsync(workspaceId, clientId, "ContactUpdated", ct);
-        await db.SaveChangesAsync(ct);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException ex) when (SqlServerConstraintErrors.IsUniqueConstraintViolation(ex))
+        {
+            throw new InvalidOperationException("The contact email or primary-contact state conflicts with another update. Refresh and retry.", ex);
+        }
         return ToResponse(contact);
     }
 
