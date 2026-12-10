@@ -9,7 +9,7 @@ public sealed record CreateClientRequest(
     [property: StringLength(40)] string? Phone,
     [property: StringLength(120)] string? JobTitle,
     [property: StringLength(4000)] string? Notes,
-    [property: RegularExpression("^(corporate|individual)$")] string Relationship = "corporate");
+    [property: Required, RegularExpression("^(corporate|individual)$")] string Relationship = "corporate");
 
 public sealed record UpdateClientRequest(
     [property: Required, StringLength(160, MinimumLength = 2), RegularExpression(@".*\S.*")] string Name,
@@ -18,7 +18,7 @@ public sealed record UpdateClientRequest(
     [property: StringLength(40)] string? Phone,
     [property: StringLength(120)] string? JobTitle,
     [property: StringLength(4000)] string? Notes,
-    [property: RegularExpression("^(corporate|individual)$")] string Relationship = "corporate");
+    [property: Required, RegularExpression("^(corporate|individual)$")] string Relationship = "corporate");
 
 public sealed record ClientResponse(
     Guid Id, string Name, string Company, string Email, string? Phone,
