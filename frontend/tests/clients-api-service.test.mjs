@@ -150,3 +150,14 @@ test("client details activity is paginated through the real API and contact feed
   assert.match(page, /const isEdit = Boolean\(contactEditorId\)/);
   assert.match(page, /toast\(isEdit \? "Contact updated\." : "Contact added\."\)/);
 });
+
+test("client invitation page never creates a mock invitation", async () => {
+  const page = await readFile(new URL("../js/pages/clients/invite-client-api.js", import.meta.url), "utf8");
+  const html = await readFile(new URL("../pages/app/clients/invite.html", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /api\.clients\.get/);
+  assert.match(page, /No invitation has been created or sent/);
+  assert.doesNotMatch(page, /createInvitation|projects\s*=|Send Invitation/);
+  assert.match(html, /services\/api\/clients-service\.js/);
+  assert.doesNotMatch(html, /services\/mock\/clients-service\.js|invite-client\.js/);
+});
