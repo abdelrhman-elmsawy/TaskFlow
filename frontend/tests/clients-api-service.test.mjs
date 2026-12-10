@@ -178,3 +178,11 @@ test("client list cancels stale requests and keeps pagination controls bounded",
   assert.match(page, /const first = Math\.max\(1, Math\.min\(state\.page - 2, pages - 4\)\)/);
   assert.match(page, /const last = Math\.min\(pages, first \+ 4\)/);
 });
+
+
+test("client details uses real whitespace and email validation expressions", async () => {
+  const page = await readFile(new URL("../js/pages/clients/client-details-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.ok(page.includes(String.raw`split(/\s+/)`));
+  assert.ok(page.includes(String.raw`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`));
+});

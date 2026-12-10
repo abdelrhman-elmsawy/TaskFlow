@@ -81,7 +81,7 @@
     container.innerHTML = `
       <header class="details-heading"><h1>Client Details</h1><p>Live client information from the TaskFlow database.</p></header>
       <section class="client-profile-strip">
-        <span class="profile-avatar-large">${escapeHtml(client.name.trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase())}</span>
+        <span class="profile-avatar-large">${escapeHtml(client.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase())}</span>
         <div class="client-profile-copy"><h2>${escapeHtml(client.name)}</h2><span>${escapeHtml(client.company)}</span></div>
         <span class="status ${escapeHtml(client.status)}">${escapeHtml(client.status)}</span>
         <div class="profile-strip-actions"><a class="button secondary" href="edit.html?id=${encodeURIComponent(client.id)}">Edit Client</a></div>
@@ -186,7 +186,7 @@
       jobTitle: String(data.get("jobTitle") || "").trim() || null,
       isPrimary: data.get("isPrimary") === "on"
     };
-    if (!payload.name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)) {
+    if (!payload.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
       toast("Enter a contact name and a valid email address.");
       return;
     }
