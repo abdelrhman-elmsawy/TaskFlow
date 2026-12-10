@@ -43,7 +43,7 @@
     const last = Math.min(pages, first + 4);
     if (first > 1) {
       const firstButton = document.createElement("button");
-      firstButton.type = "button"; firstButton.className = "page-number"; firstButton.textContent = "1";
+      firstButton.type = "button"; firstButton.className = "page-number"; firstButton.textContent = "1"; firstButton.setAttribute("aria-label", "Go to page 1");
       firstButton.addEventListener("click", () => { state.page = 1; load(); });
       numbers.append(firstButton);
       if (first > 2) { const dots = document.createElement("span"); dots.textContent = "…"; dots.setAttribute("aria-hidden", "true"); numbers.append(dots); }
@@ -53,13 +53,15 @@
       button.type = "button";
       button.className = "page-number" + (p === state.page ? " active" : "");
       button.textContent = String(p);
+      button.setAttribute("aria-label", `Go to page ${p}`);
+      if (p === state.page) button.setAttribute("aria-current", "page");
       button.addEventListener("click", () => { state.page = p; load(); });
       numbers.append(button);
     }
     if (last < pages) {
       if (last < pages - 1) { const dots = document.createElement("span"); dots.textContent = "…"; dots.setAttribute("aria-hidden", "true"); numbers.append(dots); }
       const lastButton = document.createElement("button");
-      lastButton.type = "button"; lastButton.className = "page-number"; lastButton.textContent = String(pages);
+      lastButton.type = "button"; lastButton.className = "page-number"; lastButton.textContent = String(pages); lastButton.setAttribute("aria-label", `Go to page ${pages}`);
       lastButton.addEventListener("click", () => { state.page = pages; load(); });
       numbers.append(lastButton);
     }

@@ -216,3 +216,11 @@ test("client list action buttons expose client-specific accessible names on desk
   assert.match(page, /aria-label="Restore \$\{escapeHtml\(client\.name\)\}"/);
   assert.equal(page.split('aria-label="View ${escapeHtml(client.name)}"').length - 1, 2);
 });
+
+
+test("client list pagination identifies page buttons and the current page accessibly", async () => {
+  const page = await readFile(new URL("../js/pages/clients/clients-list-api.js", import.meta.url), "utf8");
+  assert.match(page, /setAttribute\("aria-label", `Go to page \$\{p\}`\)/);
+  assert.match(page, /setAttribute\("aria-current", "page"\)/);
+  assert.match(page, /setAttribute\("aria-label", `Go to page \$\{pages\}`\)/);
+});
