@@ -169,4 +169,67 @@ public sealed class ClientContactMutationTests
         Assert.True(await service.DeleteAsync(workspaceId, client.Id, contact.Id, CancellationToken.None));
         Assert.Empty(await db.Set<ClientContact>().ToListAsync());
     }
+
+    [Fact]
+    public async Task UpdateAsync_RejectsDuplicateNormalizedEmailWithoutMutatingEitherContact()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var first = new ClientContact
+        {
+            ClientId = client.Id, Name = "First", Email = "first@example.com",
+            NormalizedEmail = "FIRST@EXAMPLE.COM", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var second = new ClientContact
+        {
+            ClientId = client.Id, Name = "Second", Email = "second@example.com",
+            NormalizedEmail = "SECOND@EXAMPLE.COM", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.AddRange(first, second);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateAsync(
+            workspaceId, client.Id, second.Id,
+            new UpdateClientContactRequest("Changed", " FIRST@example.com ", null, null),
+            CancellationToken.None));
+
+        Assert.Equal("Second", (await db.Set<ClientContact>().SingleAsync(x => x.Id == second.Id)).Name);
+        Assert.Equal("SECOND@EXAMPLE.COM",
+            (await db.Set<ClientContact>().SingleAsync(x => x.Id == second.Id)).NormalizedEmail);
+        Assert.Empty(await db.ClientActivityEvents.ToListAsync());
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ReturnsFalseForUnknownContactWithoutWritingAudit()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var deleted = await service.DeleteAsync(workspaceId, client.Id, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.False(deleted);
+        Assert.Empty(await db.ClientActivityEvents.ToListAsync());
+    }
+
 }
