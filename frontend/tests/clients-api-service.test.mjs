@@ -140,3 +140,13 @@ test("client details page exposes live contact CRUD actions", async () => {
   assert.match(page, /data-edit-contact/);
   assert.match(page, /data-delete-contact/);
 });
+
+test("client details activity is paginated through the real API and contact feedback preserves operation type", async () => {
+  const page = await readFile(new URL("../js/pages/clients/client-details-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /api\.clients\.activity\(id, \{ page: activityPage, pageSize: activityPageSize \}\)/);
+  assert.match(page, /previousActivityPage/);
+  assert.match(page, /nextActivityPage/);
+  assert.match(page, /const isEdit = Boolean\(contactEditorId\)/);
+  assert.match(page, /toast\(isEdit \? "Contact updated\." : "Contact added\."\)/);
+});
