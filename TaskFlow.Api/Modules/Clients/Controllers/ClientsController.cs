@@ -19,8 +19,8 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
         if (!CanAccessWorkspace(workspaceId)) return Forbid();
         if (status is not ("all" or "active" or "invited" or "archived"))
             return BadRequest(new { error = "Invalid client status." });
-        if (page < 1 || pageSize is < 1 or > 100)
-            return BadRequest(new { error = "Page must be positive and pageSize must be between 1 and 100." });
+        if (page < 1 || pageSize is < 1 or > 100 || page > int.MaxValue / pageSize)
+            return BadRequest(new { error = "Page must be positive, safely pageable, and pageSize must be between 1 and 100." });
         if (search?.Length > 120)
             return BadRequest(new { error = "Search cannot exceed 120 characters." });
         return Ok(await clients.ListAsync(workspaceId, search, status, page, pageSize, cancellationToken));

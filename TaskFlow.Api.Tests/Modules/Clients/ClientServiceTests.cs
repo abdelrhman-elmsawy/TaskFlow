@@ -61,6 +61,10 @@ public sealed class ClientServiceTests
             service.ListAsync(workspaceId, null, "all", 0, 10, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             service.ListAsync(workspaceId, null, "all", 1, 101, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            service.ListAsync(workspaceId, null, "all", int.MaxValue, 100, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            service.ListAsync(workspaceId, null, "deleted", 1, 10, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentException>(() =>
             service.ListAsync(workspaceId, new string('x', 121), "all", 1, 10, CancellationToken.None));
     }

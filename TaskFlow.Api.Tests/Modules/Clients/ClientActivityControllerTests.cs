@@ -84,6 +84,7 @@ public sealed class ClientActivityControllerTests
     [InlineData(0, 20)]
     [InlineData(1, 0)]
     [InlineData(1, 101)]
+    [InlineData(int.MaxValue, 100)]
     public async Task List_RejectsInvalidPagination(int page, int pageSize)
     {
         await using var db = CreateDb();

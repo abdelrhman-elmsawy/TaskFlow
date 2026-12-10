@@ -14,8 +14,10 @@ public sealed class ClientService(
     public async Task<ClientListResponse> ListAsync(Guid workspaceId, string? search, string? status, int page, int pageSize, CancellationToken ct)
     {
         EnsureWorkspaceActor(workspaceId);
-        if (page < 1 || pageSize is < 1 or > 100)
-            throw new ArgumentOutOfRangeException(nameof(page), "Page must be positive and pageSize must be between 1 and 100.");
+        if (page < 1 || pageSize is < 1 or > 100 || page > int.MaxValue / pageSize)
+            throw new ArgumentOutOfRangeException(nameof(page), "Page must be positive, safely pageable, and pageSize must be between 1 and 100.");
+        if (status is not (null or "all" or "active" or "invited" or "archived"))
+            throw new ArgumentException("Invalid client status.", nameof(status));
         if (search?.Length > 120)
             throw new ArgumentException("Search cannot exceed 120 characters.", nameof(search));
 
