@@ -76,7 +76,7 @@ public sealed class ClientActivityControllerTests
         var result = await controller.List(workspaceId, client.Id, 1, 20, CancellationToken.None);
 
         var ok = Assert.IsType<OkObjectResult>(result);
-        var totalCount = (int)ok.Value!.GetType().GetProperty("TotalCount")!.GetValue(ok.Value)!;
+        var totalCount = (int)ok.Value!.GetType().GetProperty("totalCount")!.GetValue(ok.Value)!;
         Assert.Equal(2, totalCount);
     }
 
