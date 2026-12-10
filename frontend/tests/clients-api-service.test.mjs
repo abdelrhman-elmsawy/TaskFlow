@@ -206,3 +206,13 @@ test("client details remain loadable when the activity endpoint fails", async ()
   assert.match(page, /await loadActivity\(\)/);
   assert.match(page, /host\.textContent = error\.message \|\| "Unable to load client activity\."/);
 });
+
+
+test("client list action buttons expose client-specific accessible names on desktop and mobile", async () => {
+  const page = await readFile(new URL("../js/pages/clients/clients-list-api.js", import.meta.url), "utf8");
+  assert.match(page, /aria-label="View \$\{escapeHtml\(client\.name\)\}"/);
+  assert.match(page, /aria-label="Edit \$\{escapeHtml\(client\.name\)\}"/);
+  assert.match(page, /aria-label="Archive \$\{escapeHtml\(client\.name\)\}"/);
+  assert.match(page, /aria-label="Restore \$\{escapeHtml\(client\.name\)\}"/);
+  assert.equal((page.match(/aria-label="View \\$\\{escapeHtml\\(client\\.name\\)\\}"/g) || []).length, 2);
+});
