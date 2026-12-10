@@ -1,0 +1,89 @@
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Data;
+using TaskFlow.Api.Modules.Clients.DTOs;
+using TaskFlow.Api.Modules.Clients.Entities;
+using TaskFlow.Api.Modules.Clients.Services;
+using Xunit;
+
+namespace TaskFlow.Api.Tests.Modules.Clients;
+
+public sealed class ClientServiceTests
+{
+    private static TaskFlowDbContext CreateDb()
+    {
+        var options = new DbContextOptionsBuilder<TaskFlowDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        return new TaskFlowDbContext(options);
+    }
+
+    private static CreateClientRequest Request(string email = "client@example.com", string name = "Client One") =>
+        new(name, "Example Ltd", email, "+201000000000", "Manager", null, "corporate");
+
+    private static Client NewClient(Guid workspaceId, string name, DateTime createdAt) => new()
+    {
+        WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = name, Company = "Example Ltd",
+        Email = $"{name.Replace(" ", "").ToLowerInvariant()}@example.com",
+        NormalizedEmail = $"{name.Replace(" ", "").ToUpperInvariant()}@EXAMPLE.COM",
+        CreatedAtUtc = createdAt, UpdatedAtUtc = createdAt
+    };
+
+    [Fact]
+    public async Task ListAsync_FiltersByWorkspaceAndSearch_AndBoundsPagination()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        db.Clients.AddRange(
+            NewClient(workspaceId, "Alpha Client", DateTime.UtcNow.AddMinutes(-2)),
+            NewClient(workspaceId, "Beta Client", DateTime.UtcNow.AddMinutes(-1)),
+            NewClient(Guid.NewGuid(), "Alpha Other", DateTime.UtcNow));
+        await db.SaveChangesAsync();
+
+        var result = await new ClientService(db).ListAsync(
+            workspaceId, "alpha", "all", 0, 500, CancellationToken.None);
+
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(100, result.PageSize);
+        Assert.Single(result.Items);
+        Assert.Equal("Alpha Client", result.Items[0].Name);
+    }
+
+    [Fact]
+    public async Task CreateAsync_NormalizesEmailAndRejectsDuplicateCaseInsensitively()
+    {
+        await using var db = CreateDb();
+        var service = new ClientService(db);
+        var created = await service.CreateAsync(Guid.NewGuid(), Guid.NewGuid(),
+            Request("  Client@Example.com  "), CancellationToken.None);
+
+        Assert.Equal("Client@Example.com", created.Email);
+        Assert.Equal("CLIENT@EXAMPLE.COM", (await db.Clients.SingleAsync()).NormalizedEmail);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(
+            (await db.Clients.SingleAsync()).WorkspaceId, Guid.NewGuid(),
+            Request("client@example.com", "Another Client"), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetUpdateArchiveAndRestore_AreScopedToWorkspace()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId, "Original Client", DateTime.UtcNow);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+        var service = new ClientService(db);
+
+        Assert.Null(await service.GetAsync(Guid.NewGuid(), client.Id, CancellationToken.None));
+        Assert.Null(await service.UpdateAsync(Guid.NewGuid(), client.Id,
+            new UpdateClientRequest("Changed", "Example Ltd", "changed@example.com", null, null, null), CancellationToken.None));
+        Assert.False(await service.SetArchivedAsync(Guid.NewGuid(), client.Id, true, CancellationToken.None));
+
+        var updated = await service.UpdateAsync(workspaceId, client.Id,
+            new UpdateClientRequest("Changed Client", "Example Ltd", "changed@example.com", null, null, null), CancellationToken.None);
+        Assert.Equal("Changed Client", updated!.Name);
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, true, CancellationToken.None));
+        Assert.Equal("archived", (await db.Clients.SingleAsync()).Status);
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, false, CancellationToken.None));
+        Assert.Equal("active", (await db.Clients.SingleAsync()).Status);
+    }
+}

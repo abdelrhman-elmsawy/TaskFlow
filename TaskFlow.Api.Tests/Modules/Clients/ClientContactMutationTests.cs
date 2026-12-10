@@ -1,0 +1,84 @@
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Data;
+using TaskFlow.Api.Modules.Clients.DTOs;
+using TaskFlow.Api.Modules.Clients.Entities;
+using TaskFlow.Api.Modules.Clients.Services;
+using Xunit;
+
+namespace TaskFlow.Api.Tests.Modules.Clients;
+
+public sealed class ClientContactMutationTests
+{
+    private static TaskFlowDbContext CreateDb()
+    {
+        var options = new DbContextOptionsBuilder<TaskFlowDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        return new TaskFlowDbContext(options);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ChangesContactAndMaintainsSinglePrimary()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var first = new ClientContact
+        {
+            ClientId = client.Id, Name = "First", Email = "first@example.com",
+            NormalizedEmail = "FIRST@EXAMPLE.COM", IsPrimary = true,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var second = new ClientContact
+        {
+            ClientId = client.Id, Name = "Second", Email = "second@example.com",
+            NormalizedEmail = "SECOND@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.AddRange(first, second);
+        await db.SaveChangesAsync();
+
+        var updated = await new ClientContactService(db).UpdateAsync(workspaceId, client.Id, second.Id,
+            new UpdateClientContactRequest("Second Updated", "second.updated@example.com", null, "Director", true),
+            CancellationToken.None);
+
+        Assert.NotNull(updated);
+        Assert.True(updated!.IsPrimary);
+        Assert.False((await db.Set<ClientContact>().SingleAsync(x => x.Id == first.Id)).IsPrimary);
+        Assert.Equal("SECOND.UPDATED@EXAMPLE.COM",
+            (await db.Set<ClientContact>().SingleAsync(x => x.Id == second.Id)).NormalizedEmail);
+        Assert.Single(await db.Set<ClientContact>().Where(x => x.IsPrimary).ToListAsync());
+    }
+
+    [Fact]
+    public async Task DeleteAsync_IsWorkspaceScoped()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var contact = new ClientContact
+        {
+            ClientId = client.Id, Name = "Contact", Email = "contact@example.com",
+            NormalizedEmail = "CONTACT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.Add(contact);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db);
+        Assert.False(await service.DeleteAsync(Guid.NewGuid(), client.Id, contact.Id, CancellationToken.None));
+        Assert.True(await service.DeleteAsync(workspaceId, client.Id, contact.Id, CancellationToken.None));
+        Assert.Empty(await db.Set<ClientContact>().ToListAsync());
+    }
+}
