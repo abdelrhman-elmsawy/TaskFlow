@@ -24,6 +24,8 @@
   let client = null;
   let contacts = [];
   let activity = { items: [], totalCount: 0 };
+  let activityPage = 1;
+  const activityPageSize = 10;
   let contactEditorId = null;
 
   function renderContacts() {
@@ -104,8 +106,9 @@
           <section class="detail-card"><h2>Linked Projects</h2><p>Project linking is unavailable until the Projects ownership and client-link API is integrated.</p></section>
           <section class="detail-card"><h2>Portal Access</h2><p>Portal invitations are unavailable until the Identity and invitation delivery integrations are connected.</p></section>
         </div>
-        <section class="detail-card recent-activity"><h2>Client Activity (${activity.totalCount ?? activity.items?.length ?? 0})</h2>
-          ${activity.items?.length ? `<ol>${activity.items.map((item) => `<li><strong>${escapeHtml(item.action)}</strong><span>${formatDate(item.occurredAtUtc)}</span></li>`).join("")}</ol>` : "<p>No activity has been recorded for this client.</p>"}
+        <section class="detail-card recent-activity"><div class="section-heading-row"><h2>Client Activity (${activity.totalCount ?? activity.items?.length ?? 0})</h2><span id="activityPageLabel"></span></div>
+          <div id="clientActivityItems">${activity.items?.length ? `<ol>${activity.items.map((item) => `<li><strong>${escapeHtml(item.action)}</strong><span>${formatDate(item.occurredAtUtc)}</span></li>`).join("")}</ol>` : "<p>No activity has been recorded for this client.</p>"}</div>
+          <div class="contact-editor-actions"><button class="button secondary" type="button" id="previousActivityPage" ${activityPage <= 1 ? "disabled" : ""}>Previous</button><button class="button secondary" type="button" id="nextActivityPage" ${activityPage * activityPageSize >= (activity.totalCount || 0) ? "disabled" : ""}>Next</button></div>
         </section>
       </div>`;
     renderContacts();
@@ -116,11 +119,39 @@
     renderContacts();
   }
 
+  async function loadActivity() {
+    const host = container.querySelector("#clientActivityItems");
+    const label = container.querySelector("#activityPageLabel");
+    const previous = container.querySelector("#previousActivityPage");
+    const next = container.querySelector("#nextActivityPage");
+    if (!host || !label || !previous || !next) return;
+    host.textContent = "Loading activity…";
+    previous.disabled = true;
+    next.disabled = true;
+    try {
+      activity = await api.clients.activity(id, { page: activityPage, pageSize: activityPageSize });
+      host.innerHTML = activity.items?.length
+        ? `<ol>${activity.items.map((item) => `<li><strong>${escapeHtml(item.action)}</strong><span>${formatDate(item.occurredAtUtc)}</span></li>`).join("")}</ol>`
+        : "<p>No activity has been recorded for this client.</p>";
+      const pages = Math.max(1, Math.ceil((activity.totalCount || 0) / activityPageSize));
+      label.textContent = `Page ${activityPage} of ${pages}`;
+      previous.disabled = activityPage <= 1;
+      next.disabled = activityPage >= pages;
+    } catch (error) {
+      host.textContent = error.message || "Unable to load client activity.";
+      label.textContent = "Unavailable";
+    }
+  }
+
   container.addEventListener("click", async (event) => {
     const add = event.target.closest("#addContactButton");
     const edit = event.target.closest("[data-edit-contact]");
     const remove = event.target.closest("[data-delete-contact]");
     const cancel = event.target.closest("[data-cancel-contact-editor]");
+    const previousActivity = event.target.closest("#previousActivityPage");
+    const nextActivity = event.target.closest("#nextActivityPage");
+    if (previousActivity && activityPage > 1) { activityPage -= 1; await loadActivity(); }
+    if (nextActivity && activityPage * activityPageSize < (activity.totalCount || 0)) { activityPage += 1; await loadActivity(); }
     if (add) renderEditor();
     if (edit) {
       const selected = contacts.find((contact) => contact.id === edit.dataset.editContact);
@@ -162,11 +193,12 @@
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      if (contactEditorId) await api.clients.contacts.update(id, contactEditorId, payload);
+      const isEdit = Boolean(contactEditorId);
+      if (isEdit) await api.clients.contacts.update(id, contactEditorId, payload);
       else await api.clients.contacts.create(id, payload);
       await reloadContacts();
       closeEditor();
-      toast(contactEditorId ? "Contact updated." : "Contact added.");
+      toast(isEdit ? "Contact updated." : "Contact added.");
     } catch (error) {
       toast(error.message || "The contact could not be saved.");
       button.disabled = false;
@@ -183,6 +215,7 @@
         api.clients.activity(id)
       ]);
       renderPage();
+      await loadActivity();
     } catch (error) {
       container.innerHTML = `<section class="detail-card"><h1>Client details unavailable</h1><p class="api-state error">${escapeHtml(error.message || "The server could not load this client.")}</p><a class="button secondary" href="index.html">Back to Clients</a></section>`;
     }
