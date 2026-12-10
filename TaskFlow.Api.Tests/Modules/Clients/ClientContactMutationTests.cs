@@ -67,6 +67,41 @@ public sealed class ClientContactMutationTests
     }
 
     [Fact]
+    public async Task DeleteAsync_PersistsContactDeletionAndAuditEventTogether()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var contact = new ClientContact
+        {
+            ClientId = client.Id, Name = "Contact", Email = "contact@example.com",
+            NormalizedEmail = "CONTACT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.Add(contact);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db,
+            new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId)),
+            new TestCurrentUser(actorId, workspaceId));
+
+        Assert.True(await service.DeleteAsync(workspaceId, client.Id, contact.Id, CancellationToken.None));
+        Assert.Empty(await db.Set<ClientContact>().ToListAsync());
+        var audit = await db.ClientActivityEvents.SingleAsync();
+        Assert.Equal(client.Id, audit.ClientId);
+        Assert.Equal(workspaceId, audit.WorkspaceId);
+        Assert.Equal(actorId, audit.ActorUserId);
+        Assert.Equal("ContactDeleted", audit.Action);
+    }
+
+    [Fact]
     public async Task DeleteAsync_IsWorkspaceScoped()
     {
         await using var db = CreateDb();
