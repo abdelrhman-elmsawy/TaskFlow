@@ -67,6 +67,47 @@ public sealed class ClientContactMutationTests
     }
 
     [Fact]
+    public async Task UpdateAsync_PersistsContactMutationAndAuditEventTogether()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var contact = new ClientContact
+        {
+            ClientId = client.Id, Name = "Before", Email = "before@example.com",
+            NormalizedEmail = "BEFORE@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.Add(contact);
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db,
+            new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId)),
+            new TestCurrentUser(actorId, workspaceId));
+
+        var updated = await service.UpdateAsync(workspaceId, client.Id, contact.Id,
+            new UpdateClientContactRequest("After", "after@example.com", "01000000000", "Director"),
+            CancellationToken.None);
+
+        Assert.NotNull(updated);
+        Assert.Equal("After", updated!.Name);
+        var persisted = await db.Set<ClientContact>().SingleAsync();
+        Assert.Equal("AFTER@EXAMPLE.COM", persisted.NormalizedEmail);
+        var audit = await db.ClientActivityEvents.SingleAsync();
+        Assert.Equal(client.Id, audit.ClientId);
+        Assert.Equal(workspaceId, audit.WorkspaceId);
+        Assert.Equal(actorId, audit.ActorUserId);
+        Assert.Equal("ContactUpdated", audit.Action);
+    }
+
+    [Fact]
     public async Task DeleteAsync_PersistsContactDeletionAndAuditEventTogether()
     {
         await using var db = CreateDb();
