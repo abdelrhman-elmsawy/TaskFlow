@@ -128,3 +128,15 @@ test("Eman client pages load the real API adapter instead of a mock service", as
     assert.doesNotMatch(html, /services\/mock\/clients-service\.js/);
   }
 });
+
+test("client details page exposes live contact CRUD actions", async () => {
+  const page = await readFile(new URL("../js/pages/clients/client-details-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /api\.clients\.contacts\.list/);
+  assert.match(page, /api\.clients\.contacts\.create/);
+  assert.match(page, /api\.clients\.contacts\.update/);
+  assert.match(page, /api\.clients\.contacts\.remove/);
+  assert.match(page, /isPrimary/);
+  assert.match(page, /data-edit-contact/);
+  assert.match(page, /data-delete-contact/);
+});
