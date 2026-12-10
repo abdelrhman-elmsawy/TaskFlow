@@ -1,3 +1,0 @@
-# Starter for each new coding chat
-
-I am implementing TaskFlow as a .NET 10 ASP.NET Core Web API modular monolith with EF Core 10, SQL Server, Identity<Guid> and a Vanilla JS frontend. You have been given 00_GLOBAL_RULES_AND_CONTRACTS.md, the owner's MODULE_CONTRACT and one stage prompt. Inspect my actual source files first. The scaffold contains placeholders. Preserve existing Program.cs, DbContext, migrations and shared contracts. Implement ONLY this stage with complete secure code, precise file paths, DTO/contracts, validation, authorization, tests, and actual run instructions. Never fabricate successful builds/tests. Return a list of files to change before changing them.

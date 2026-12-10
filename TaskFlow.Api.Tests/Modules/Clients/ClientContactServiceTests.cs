@@ -1,0 +1,99 @@
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Data;
+using TaskFlow.Api.Modules.Clients.DTOs;
+using TaskFlow.Api.Modules.Clients.Entities;
+using TaskFlow.Api.Modules.Clients.Services;
+using Xunit;
+
+namespace TaskFlow.Api.Tests.Modules.Clients;
+
+public sealed class ClientContactServiceTests
+{
+    private static TaskFlowDbContext CreateDb()
+    {
+        var options = new DbContextOptionsBuilder<TaskFlowDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new TaskFlowDbContext(options);
+    }
+
+    private static Client NewClient(Guid workspaceId) => new()
+    {
+        WorkspaceId = workspaceId,
+        CreatedByUserId = Guid.NewGuid(),
+        Name = "Client One",
+        Company = "Example Ltd",
+        Email = "owner@example.com",
+        NormalizedEmail = "OWNER@EXAMPLE.COM",
+        CreatedAtUtc = DateTime.UtcNow,
+        UpdatedAtUtc = DateTime.UtcNow
+    };
+
+    [Fact]
+    public async Task ListAsync_DoesNotReturnContactsForClientOutsideWorkspace()
+    {
+        await using var db = CreateDb();
+        var client = NewClient(Guid.NewGuid());
+        db.Clients.Add(client);
+        db.Add(new ClientContact
+        {
+            ClientId = client.Id, Name = "Primary", Email = "primary@example.com",
+            NormalizedEmail = "PRIMARY@EXAMPLE.COM", IsPrimary = true,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db);
+        var result = await service.ListAsync(Guid.NewGuid(), client.Id, CancellationToken.None);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CreateAsync_MakesNewPrimaryAndClearsPreviousPrimary()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        db.Add(new ClientContact
+        {
+            ClientId = client.Id, Name = "Old Primary", Email = "old@example.com",
+            NormalizedEmail = "OLD@EXAMPLE.COM", IsPrimary = true,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db);
+        var created = await service.CreateAsync(workspaceId, client.Id,
+            new CreateClientContactRequest("New Primary", "new@example.com", null, "Director", true),
+            CancellationToken.None);
+
+        Assert.NotNull(created);
+        Assert.True(created!.IsPrimary);
+        Assert.Single(await db.Set<ClientContact>().Where(x => x.IsPrimary).ToListAsync());
+        Assert.Equal("new@example.com", created.Email);
+    }
+
+    [Fact]
+    public async Task CreateAsync_RejectsDuplicateNormalizedEmail()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        db.Add(new ClientContact
+        {
+            ClientId = client.Id, Name = "Existing", Email = "person@example.com",
+            NormalizedEmail = "PERSON@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+
+        var service = new ClientContactService(db);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(
+            workspaceId, client.Id,
+            new CreateClientContactRequest("Duplicate", "PERSON@example.com", null, null),
+            CancellationToken.None));
+    }
+}
