@@ -99,3 +99,32 @@ test("does not call the API when no authenticated token is available", async () 
   await assert.rejects(api.clients.list(), (error) => error.status === 401);
   assert.equal(called, false);
 });
+
+test("Eman client page scripts parse and use no demo client service", async () => {
+  const pageScripts = [
+    "../js/pages/clients/clients-list-api.js",
+    "../js/pages/clients/add-client-api.js",
+    "../js/pages/clients/edit-client-api.js",
+    "../js/pages/clients/client-details-api.js"
+  ];
+  for (const relativePath of pageScripts) {
+    const pageSource = await readFile(new URL(relativePath, import.meta.url), "utf8");
+    assert.doesNotThrow(() => new vm.Script(pageSource), relativePath);
+    assert.match(pageSource, /TaskFlowClientsApi/);
+    assert.doesNotMatch(pageSource, /DEMO_USERS|cli-1|demo-action|example\.com/);
+  }
+});
+
+test("Eman client pages load the real API adapter instead of a mock service", async () => {
+  const pages = [
+    "../pages/app/clients/index.html",
+    "../pages/app/clients/create.html",
+    "../pages/app/clients/edit.html",
+    "../pages/app/clients/details.html"
+  ];
+  for (const relativePath of pages) {
+    const html = await readFile(new URL(relativePath, import.meta.url), "utf8");
+    assert.match(html, /services\/api\/clients-service\.js/);
+    assert.doesNotMatch(html, /services\/mock\/clients-service\.js/);
+  }
+});

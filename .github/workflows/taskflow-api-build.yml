@@ -7,6 +7,8 @@ on:
       - "TaskFlow.Api.Tests/**"
       - ".github/workflows/taskflow-api-build.yml"
       - "frontend/js/services/api/**"
+      - "frontend/js/pages/clients/**"
+      - "frontend/pages/app/clients/**"
       - "frontend/tests/**"
   pull_request:
     paths:
