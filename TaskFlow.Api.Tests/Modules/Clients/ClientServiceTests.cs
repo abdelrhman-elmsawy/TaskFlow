@@ -235,4 +235,55 @@ public sealed class ClientServiceTests
         Assert.Equal("ClientUpdated", audit.Action);
     }
 
+
+    [Fact]
+    public async Task ListAsync_FiltersByStatusWithoutCrossingWorkspaceBoundaries()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var active = NewClient(workspaceId, "Active Client", DateTime.UtcNow);
+        var invited = NewClient(workspaceId, "Invited Client", DateTime.UtcNow.AddMinutes(-1));
+        invited.Status = "invited";
+        var archived = NewClient(workspaceId, "Archived Client", DateTime.UtcNow.AddMinutes(-2));
+        archived.Status = "archived";
+        var foreign = NewClient(Guid.NewGuid(), "Foreign Invited Client", DateTime.UtcNow);
+        foreign.Status = "invited";
+        db.Clients.AddRange(active, invited, archived, foreign);
+        await db.SaveChangesAsync();
+
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var activeResult = await service.ListAsync(workspaceId, null, "active", 1, 10, CancellationToken.None);
+        var invitedResult = await service.ListAsync(workspaceId, null, "invited", 1, 10, CancellationToken.None);
+        var archivedResult = await service.ListAsync(workspaceId, null, "archived", 1, 10, CancellationToken.None);
+
+        Assert.Equal(new[] { active.Id }, activeResult.Items.Select(x => x.Id));
+        Assert.Equal(new[] { invited.Id }, invitedResult.Items.Select(x => x.Id));
+        Assert.Equal(new[] { archived.Id }, archivedResult.Items.Select(x => x.Id));
+        Assert.Equal(1, invitedResult.TotalCount);
+    }
+
+    [Fact]
+    public async Task SetArchivedAsync_SetsAndClearsArchiveTimestampOnTransitions()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId, "Timestamp Client", DateTime.UtcNow);
+        db.Clients.Add(client);
+        await db.SaveChangesAsync();
+        var service = new ClientService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, true, CancellationToken.None));
+        var archivedAt = (await db.Clients.SingleAsync()).ArchivedAtUtc;
+        Assert.NotNull(archivedAt);
+        Assert.True(archivedAt <= DateTime.UtcNow);
+
+        Assert.True(await service.SetArchivedAsync(workspaceId, client.Id, false, CancellationToken.None));
+        var restored = await db.Clients.SingleAsync();
+        Assert.Equal("active", restored.Status);
+        Assert.Null(restored.ArchivedAtUtc);
+    }
+
 }
