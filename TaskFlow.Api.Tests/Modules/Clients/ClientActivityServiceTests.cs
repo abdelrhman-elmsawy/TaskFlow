@@ -82,4 +82,29 @@ public sealed class ClientActivityServiceTests
             service.AddAsync(workspaceId, client.Id, "SecretChanged", CancellationToken.None));
         Assert.Empty(await db.ClientActivityEvents.ToListAsync());
     }
+
+    [Fact]
+    public async Task AddAsync_AcceptsNewClientTrackedInTheSameUnitOfWork()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var actorId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+
+        await new ClientActivityService(db, new TestCurrentUser(actorId, workspaceId))
+            .AddAsync(workspaceId, client.Id, "ClientCreated", CancellationToken.None);
+
+        Assert.Equal(EntityState.Added, db.Entry(client).State);
+        Assert.Single(db.ChangeTracker.Entries<ClientActivityEvent>()
+            .Where(x => x.State == EntityState.Added));
+
+        await db.SaveChangesAsync();
+
+        Assert.True(await db.Clients.AnyAsync(x => x.Id == client.Id && x.WorkspaceId == workspaceId));
+        var activity = await db.ClientActivityEvents.AsNoTracking().SingleAsync();
+        Assert.Equal(client.Id, activity.ClientId);
+        Assert.Equal(actorId, activity.ActorUserId);
+        Assert.Equal("ClientCreated", activity.Action);
+    }
 }
