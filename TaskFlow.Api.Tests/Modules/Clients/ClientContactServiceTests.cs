@@ -197,7 +197,7 @@ public sealed class ClientContactServiceTests
         var service = new ClientContactService(db,
             new NoOpClientActivityService(), new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
-        var foreignCreate = await service.CreateAsync(otherWorkspaceId, foreignClient.Id,
+        var foreignCreate = await service.CreateAsync(workspaceId, foreignClient.Id,
             new CreateClientContactRequest("Foreign", "foreign@example.com", null, null), CancellationToken.None);
         var siblingUpdate = await service.UpdateAsync(workspaceId, siblingClient.Id, contact.Id,
             new UpdateClientContactRequest("Changed", "changed@example.com", null, null), CancellationToken.None);
