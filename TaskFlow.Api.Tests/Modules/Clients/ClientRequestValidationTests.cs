@@ -54,6 +54,59 @@ public sealed class ClientRequestValidationTests
         Assert.Empty(Validate(updateContact));
     }
 
+    [Fact]
+    public void ClientRequests_RejectValuesBeyondDeclaredMaximumLengths()
+    {
+        var request = new CreateClientRequest(
+            new string('n', 161), new string('c', 181), "client@example.com",
+            new string('p', 41), new string('j', 121), new string('x', 4001));
+
+        var errors = Validate(request);
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.Name)));
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.Company)));
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.Phone)));
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.JobTitle)));
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.Notes)));
+    }
+
+    [Fact]
+    public void ContactRequests_RejectValuesBeyondDeclaredMaximumLengths()
+    {
+        var request = new CreateClientContactRequest(
+            new string('n', 161), "contact@example.com",
+            new string('p', 41), new string('j', 121));
+
+        var errors = Validate(request);
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.Name)));
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.Phone)));
+        Assert.Contains(errors, x => x.MemberNames.Contains(nameof(request.JobTitle)));
+    }
+
+    [Theory]
+    [InlineData("not-an-email")]
+    [InlineData("client@")]
+    public void ClientAndContactRequests_RejectMalformedEmailAddresses(string email)
+    {
+        var client = new CreateClientRequest("Client One", "Example Ltd", email, null, null, null);
+        var contact = new CreateClientContactRequest("Contact One", email, null, null);
+
+        Assert.Contains(Validate(client), x => x.MemberNames.Contains(nameof(client.Email)));
+        Assert.Contains(Validate(contact), x => x.MemberNames.Contains(nameof(contact.Email)));
+    }
+
+    [Theory]
+    [InlineData("Corporate")]
+    [InlineData("partner")]
+    [InlineData("")]
+    public void ClientRequests_RejectUnsupportedRelationshipValues(string relationship)
+    {
+        var create = new CreateClientRequest("Client One", "Example Ltd", "client@example.com", null, null, null, relationship);
+        var update = new UpdateClientRequest("Client One", "Example Ltd", "client@example.com", null, null, null, relationship);
+
+        Assert.Contains(Validate(create), x => x.MemberNames.Contains(nameof(create.Relationship)));
+        Assert.Contains(Validate(update), x => x.MemberNames.Contains(nameof(update.Relationship)));
+    }
+
     private static IReadOnlyList<ValidationResult> Validate(object instance)
     {
         var results = new List<ValidationResult>();
