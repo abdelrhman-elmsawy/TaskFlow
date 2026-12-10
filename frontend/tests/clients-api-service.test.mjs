@@ -186,3 +186,13 @@ test("client details uses real whitespace and email validation expressions", asy
   assert.ok(page.includes(String.raw`split(/\s+/)`));
   assert.ok(page.includes(String.raw`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`));
 });
+
+
+test("mobile client cards expose archive and restore actions with status guards", async () => {
+  const page = await readFile(new URL("../js/pages/clients/clients-list-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /data-archive-client=.*client\.id/);
+  assert.match(page, /data-restore-client=.*client\.id/);
+  assert.match(page, /client\.status === "archived" \? "disabled" : ""/);
+  assert.match(page, /client\.status !== "archived" \? "disabled" : ""/);
+});
