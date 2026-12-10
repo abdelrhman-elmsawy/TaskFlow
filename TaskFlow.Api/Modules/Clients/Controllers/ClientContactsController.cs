@@ -9,7 +9,10 @@ namespace TaskFlow.Api.Modules.Clients.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/workspaces/{workspaceId:guid}/clients/{clientId:guid}/contacts")]
-public sealed class ClientContactsController(IClientContactService contacts, ICurrentUserService currentUser) : ControllerBase
+public sealed class ClientContactsController(
+    IClientContactService contacts,
+    IClientActivityService activity,
+    ICurrentUserService currentUser) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(Guid workspaceId, Guid clientId, CancellationToken ct)
@@ -26,7 +29,9 @@ public sealed class ClientContactsController(IClientContactService contacts, ICu
         try
         {
             var result = await contacts.CreateAsync(workspaceId, clientId, request, ct);
-            return result is null ? NotFound() : CreatedAtAction(nameof(List), new { workspaceId, clientId }, result);
+            if (result is null) return NotFound();
+            await activity.RecordAsync(workspaceId, clientId, "ContactCreated", ct);
+            return CreatedAtAction(nameof(List), new { workspaceId, clientId }, result);
         }
         catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
     }
@@ -38,7 +43,9 @@ public sealed class ClientContactsController(IClientContactService contacts, ICu
         try
         {
             var result = await contacts.UpdateAsync(workspaceId, clientId, contactId, request, ct);
-            return result is null ? NotFound() : Ok(result);
+            if (result is null) return NotFound();
+            await activity.RecordAsync(workspaceId, clientId, "ContactUpdated", ct);
+            return Ok(result);
         }
         catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
     }
@@ -47,7 +54,9 @@ public sealed class ClientContactsController(IClientContactService contacts, ICu
     public async Task<IActionResult> Delete(Guid workspaceId, Guid clientId, Guid contactId, CancellationToken ct)
     {
         if (!CanAccess(workspaceId)) return Forbid();
-        return await contacts.DeleteAsync(workspaceId, clientId, contactId, ct) ? NoContent() : NotFound();
+        if (!await contacts.DeleteAsync(workspaceId, clientId, contactId, ct)) return NotFound();
+        await activity.RecordAsync(workspaceId, clientId, "ContactDeleted", ct);
+        return NoContent();
     }
 
     private bool CanAccess(Guid workspaceId) =>

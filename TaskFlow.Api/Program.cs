@@ -18,6 +18,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IClientContactService, ClientContactService>();
+builder.Services.AddScoped<IClientActivityService, ClientActivityService>();
 
 var jwt = builder.Configuration.GetSection("Authentication:Jwt");
 var signingKey = jwt["SigningKey"];

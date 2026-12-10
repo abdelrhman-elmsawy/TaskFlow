@@ -10,6 +10,7 @@ public sealed class TaskFlowDbContext(DbContextOptions<TaskFlowDbContext> option
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<Client> Clients => Set<Client>();
+    public DbSet<ClientActivityEvent> ClientActivityEvents => Set<ClientActivityEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

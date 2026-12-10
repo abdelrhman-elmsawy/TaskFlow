@@ -9,7 +9,10 @@ namespace TaskFlow.Api.Modules.Clients.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/workspaces/{workspaceId:guid}/clients")]
-public sealed class ClientsController(IClientService clients, ICurrentUserService currentUser) : ControllerBase
+public sealed class ClientsController(
+    IClientService clients,
+    IClientActivityService activity,
+    ICurrentUserService currentUser) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<ClientListResponse>> List(Guid workspaceId, [FromQuery] string? search,
@@ -37,6 +40,7 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
         try
         {
             var result = await clients.CreateAsync(workspaceId, userId, request, cancellationToken);
+            await activity.RecordAsync(workspaceId, result.Id, "ClientCreated", cancellationToken);
             return CreatedAtAction(nameof(Get), new { workspaceId, clientId = result.Id }, result);
         }
         catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
@@ -49,7 +53,9 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
         try
         {
             var result = await clients.UpdateAsync(workspaceId, clientId, request, cancellationToken);
-            return result is null ? NotFound() : Ok(result);
+            if (result is null) return NotFound();
+            await activity.RecordAsync(workspaceId, clientId, "ClientUpdated", cancellationToken);
+            return Ok(result);
         }
         catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
     }
@@ -58,14 +64,18 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
     public async Task<IActionResult> Archive(Guid workspaceId, Guid clientId, CancellationToken cancellationToken)
     {
         if (!CanAccessWorkspace(workspaceId)) return Forbid();
-        return await clients.SetArchivedAsync(workspaceId, clientId, true, cancellationToken) ? NoContent() : NotFound();
+        if (!await clients.SetArchivedAsync(workspaceId, clientId, true, cancellationToken)) return NotFound();
+        await activity.RecordAsync(workspaceId, clientId, "ClientArchived", cancellationToken);
+        return NoContent();
     }
 
     [HttpPost("{clientId:guid}/restore")]
     public async Task<IActionResult> Restore(Guid workspaceId, Guid clientId, CancellationToken cancellationToken)
     {
         if (!CanAccessWorkspace(workspaceId)) return Forbid();
-        return await clients.SetArchivedAsync(workspaceId, clientId, false, cancellationToken) ? NoContent() : NotFound();
+        if (!await clients.SetArchivedAsync(workspaceId, clientId, false, cancellationToken)) return NotFound();
+        await activity.RecordAsync(workspaceId, clientId, "ClientRestored", cancellationToken);
+        return NoContent();
     }
 
     private bool CanAccessWorkspace(Guid workspaceId) =>
