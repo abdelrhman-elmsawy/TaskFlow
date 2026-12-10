@@ -8,7 +8,12 @@ public sealed class ClientConfiguration : IEntityTypeConfiguration<Client>
 {
     public void Configure(EntityTypeBuilder<Client> builder)
     {
-        builder.ToTable("Clients");
+        builder.ToTable("Clients", table =>
+        {
+            table.HasCheckConstraint("CK_Clients_Status", "[Status] IN ('active', 'invited', 'archived')");
+            table.HasCheckConstraint("CK_Clients_Relationship", "[Relationship] IN ('corporate', 'individual')");
+            table.HasCheckConstraint("CK_Clients_NormalizedEmail_NotEmpty", "LEN(LTRIM(RTRIM([NormalizedEmail]))) > 0");
+        });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Name).HasMaxLength(160).IsRequired();
         builder.Property(x => x.Company).HasMaxLength(180).IsRequired();

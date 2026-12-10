@@ -1,0 +1,51 @@
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Data;
+using TaskFlow.Api.Modules.Clients.Entities;
+using Xunit;
+
+namespace TaskFlow.Api.Tests.Modules.Clients;
+
+public sealed class ClientDatabaseModelTests
+{
+    private static TaskFlowDbContext CreateDb() =>
+        new(new DbContextOptionsBuilder<TaskFlowDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+
+    [Fact]
+    public void ClientModel_DeclaresWorkspaceScopedEmailUniquenessAndCheckConstraints()
+    {
+        using var db = CreateDb();
+        var entity = db.Model.FindEntityType(typeof(Client))!;
+        var uniqueEmail = entity.GetIndexes().Single(x =>
+            x.IsUnique && x.Properties.Select(p => p.Name).SequenceEqual(new[] { "WorkspaceId", "NormalizedEmail" }));
+
+        Assert.True(uniqueEmail.IsUnique);
+        var checks = entity.GetCheckConstraints().Select(x => x.Name).ToHashSet();
+        Assert.Contains("CK_Clients_Status", checks);
+        Assert.Contains("CK_Clients_Relationship", checks);
+        Assert.Contains("CK_Clients_NormalizedEmail_NotEmpty", checks);
+    }
+
+    [Fact]
+    public void ContactModel_DeclaresUniqueNormalizedEmailAndFilteredPrimaryConstraint()
+    {
+        using var db = CreateDb();
+        var entity = db.Model.FindEntityType(typeof(ClientContact))!;
+        Assert.Contains(entity.GetIndexes(), x => x.IsUnique &&
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { "ClientId", "NormalizedEmail" }));
+        Assert.Contains(entity.GetIndexes(), x => x.IsUnique &&
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { "ClientId" }) &&
+            x.GetFilter() == "[IsPrimary] = 1");
+        Assert.Contains(entity.GetCheckConstraints(), x =>
+            x.Name == "CK_ClientContacts_NormalizedEmail_NotEmpty");
+    }
+
+    [Fact]
+    public void ActivityModel_RestrictsActionsAtDatabaseLevel()
+    {
+        using var db = CreateDb();
+        var entity = db.Model.FindEntityType(typeof(ClientActivityEvent))!;
+        Assert.Contains(entity.GetCheckConstraints(), x =>
+            x.Name == "CK_ClientActivityEvents_Action");
+    }
+}

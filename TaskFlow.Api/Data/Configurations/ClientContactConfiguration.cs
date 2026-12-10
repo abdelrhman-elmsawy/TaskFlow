@@ -8,7 +8,9 @@ public sealed class ClientContactConfiguration : IEntityTypeConfiguration<Client
 {
     public void Configure(EntityTypeBuilder<ClientContact> builder)
     {
-        builder.ToTable("ClientContacts");
+        builder.ToTable("ClientContacts", table =>
+            table.HasCheckConstraint("CK_ClientContacts_NormalizedEmail_NotEmpty",
+                "LEN(LTRIM(RTRIM([NormalizedEmail]))) > 0"));
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Name).HasMaxLength(160).IsRequired();
         builder.Property(x => x.Email).HasMaxLength(254).IsRequired();
@@ -19,8 +21,6 @@ public sealed class ClientContactConfiguration : IEntityTypeConfiguration<Client
         builder.HasIndex(x => new { x.ClientId, x.NormalizedEmail }).IsUnique();
         builder.HasIndex(x => new { x.ClientId, x.IsPrimary });
         // SQL Server enforces at most one primary contact per client, including concurrent writes.
-        builder.HasIndex(x => x.ClientId)
-            .IsUnique()
-            .HasFilter("[IsPrimary] = 1");
+        builder.HasIndex(x => x.ClientId).IsUnique().HasFilter("[IsPrimary] = 1");
     }
 }
