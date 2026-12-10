@@ -96,4 +96,58 @@ public sealed class ClientActivityControllerTests
 
         Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task List_ReturnsDeterministicPageAndTotalCount()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = NewClient(workspaceId);
+        db.Clients.Add(client);
+        var older = Event(workspaceId, client.Id, "ClientCreated");
+        older.Id = Guid.Parse("00000000-0000-0000-0000-000000000003");
+        older.OccurredAtUtc = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        var newerFirst = Event(workspaceId, client.Id, "ClientUpdated");
+        newerFirst.Id = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        newerFirst.OccurredAtUtc = new DateTime(2026, 1, 2, 10, 0, 0, DateTimeKind.Utc);
+        var newerSecond = Event(workspaceId, client.Id, "ClientArchived");
+        newerSecond.Id = Guid.Parse("00000000-0000-0000-0000-000000000002");
+        newerSecond.OccurredAtUtc = newerFirst.OccurredAtUtc;
+        db.ClientActivityEvents.AddRange(older, newerFirst, newerSecond);
+        await db.SaveChangesAsync();
+
+        var controller = new ClientActivityController(db,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var firstPageResult = Assert.IsType<OkObjectResult>(await controller.List(
+            workspaceId, client.Id, 1, 2, CancellationToken.None));
+        var firstPage = firstPageResult.Value!;
+        var firstItems = (System.Collections.IEnumerable)firstPage.GetType().GetProperty("items")!.GetValue(firstPage)!;
+        var firstIds = firstItems.Cast<object>()
+            .Select(x => (Guid)x.GetType().GetProperty("Id")!.GetValue(x)!).ToArray();
+        Assert.Equal(new[] { newerFirst.Id, newerSecond.Id }, firstIds);
+        Assert.Equal(3, (int)firstPage.GetType().GetProperty("totalCount")!.GetValue(firstPage)!);
+
+        var secondPageResult = Assert.IsType<OkObjectResult>(await controller.List(
+            workspaceId, client.Id, 2, 2, CancellationToken.None));
+        var secondPage = secondPageResult.Value!;
+        var secondItems = (System.Collections.IEnumerable)secondPage.GetType().GetProperty("items")!.GetValue(secondPage)!;
+        var secondIds = secondItems.Cast<object>()
+            .Select(x => (Guid)x.GetType().GetProperty("Id")!.GetValue(x)!).ToArray();
+        Assert.Equal(new[] { older.Id }, secondIds);
+        Assert.Equal(3, (int)secondPage.GetType().GetProperty("totalCount")!.GetValue(secondPage)!);
+    }
+
+    [Fact]
+    public async Task List_ReturnsUnauthorizedForUnauthenticatedActor()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientActivityController(db,
+            new TestCurrentUser(null, workspaceId, authenticated: false));
+
+        var result = await controller.List(workspaceId, Guid.NewGuid(), 1, 20, CancellationToken.None);
+
+        Assert.IsType<UnauthorizedResult>(result);
+    }
 }
