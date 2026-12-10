@@ -214,5 +214,5 @@ test("client list action buttons expose client-specific accessible names on desk
   assert.match(page, /aria-label="Edit \$\{escapeHtml\(client\.name\)\}"/);
   assert.match(page, /aria-label="Archive \$\{escapeHtml\(client\.name\)\}"/);
   assert.match(page, /aria-label="Restore \$\{escapeHtml\(client\.name\)\}"/);
-  assert.equal((page.match(/aria-label="View \\$\\{escapeHtml\\(client\\.name\\)\\}"/g) || []).length, 2);
+  assert.equal(page.split('aria-label="View ${escapeHtml(client.name)}"').length - 1, 2);
 });
