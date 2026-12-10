@@ -50,8 +50,15 @@ public sealed class ClientDatabaseModelTests
     {
         using var db = CreateDb();
         var entity = Entity<ClientActivityEvent>(db);
-        Assert.Contains(entity.GetCheckConstraints(), x =>
+        var actionConstraint = Assert.Single(entity.GetCheckConstraints(), x =>
             x.Name == "CK_ClientActivityEvents_Action");
+        Assert.NotNull(actionConstraint.Sql);
+        foreach (var action in new[]
+        {
+            "ClientCreated", "ClientUpdated", "ClientArchived", "ClientRestored",
+            "ContactCreated", "ContactUpdated", "ContactDeleted"
+        })
+            Assert.Contains($"'{action}'", actionConstraint.Sql, StringComparison.Ordinal);
     }
 
     [Fact]
