@@ -28,7 +28,7 @@
     }
 
     configuration = {
-      baseUrl: options.baseUrl.replace(/\\/+$/, ""),
+      baseUrl: options.baseUrl.replace(/\/+$/, ""),
       getAccessToken: options.getAccessToken,
       getWorkspaceId: options.getWorkspaceId,
       fetch: options.fetch || root.fetch.bind(root)
