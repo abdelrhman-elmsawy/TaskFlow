@@ -36,6 +36,7 @@ builder.Services.AddScoped<IClientContactService, ClientContactService>();
 builder.Services.AddScoped<IClientActivityService, ClientActivityService>();
 builder.Services.AddScoped<IClientProjectAccessService, ClientProjectAccessService>();
 builder.Services.AddScoped<IClientInvitationService, ClientInvitationService>();
+builder.Services.AddScoped<IClientUserService, ClientUserService>();
 builder.Services.AddTransient<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IDeliverableService, DeliverableService>();
 builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
