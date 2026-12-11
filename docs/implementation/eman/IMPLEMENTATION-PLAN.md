@@ -154,7 +154,7 @@ These are planning paths only; align them with the actual project structure befo
 - [x] Client reviews support approval, requested changes and rejection with idempotency keys and SQL Server rowversion concurrency.
 - [x] Change requests can be listed and resolved/rejected by authorized internal workspace/project members.
 - [x] Client Portal activity feed filters to safe deliverable events for currently active client-user mappings and active project grants.
-- [x] CI #117 on commit 7f5a1b0 passed Release build, 143 backend tests and 21 frontend API/UI contract tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48687843783).
+- [x] CI #117 on commit a0d6a00 passed Release build, 143 backend tests and 21 frontend API/UI contract tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48687843783).
 - [x] Connect client invitation creation/acceptance/decline and project-grant selection to the real API adapter.
 - [x] Connect the Client Portal dashboard to linked-client/project lists, published deliverables, version downloads, client reviews and safe activity feed.
 - [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account and the shared token provider.
