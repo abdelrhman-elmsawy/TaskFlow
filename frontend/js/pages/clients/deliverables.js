@@ -212,8 +212,10 @@
         const link = document.createElement("a");
         link.href = url;
         link.download = button.dataset.fileName || "deliverable-version";
+        document.body.append(link);
         link.click();
-        URL.revokeObjectURL(url);
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       } else if (button.dataset.changeStatus) {
         button.disabled = true;
         await api.clients.deliverables.updateChangeRequest(
