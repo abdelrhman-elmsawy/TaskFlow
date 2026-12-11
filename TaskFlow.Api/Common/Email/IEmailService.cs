@@ -7,4 +7,6 @@ public interface IEmailService
 }
 
 public sealed class EmailDeliveryException(string message, Exception? innerException = null)
-    : Exception(message, innerException);
+    : Exception(message, innerException)
+{
+}
