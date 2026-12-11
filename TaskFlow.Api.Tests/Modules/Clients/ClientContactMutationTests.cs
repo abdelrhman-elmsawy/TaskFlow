@@ -17,6 +17,52 @@ public sealed class ClientContactMutationTests
     }
 
     [Fact]
+    public async Task CreateAndUpdate_RejectUnauthenticatedOrMismatchedWorkspaceActorsWithoutMutation()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var client = new Client
+        {
+            WorkspaceId = workspaceId, CreatedByUserId = Guid.NewGuid(), Name = "Client",
+            Company = "Company", Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var contact = new ClientContact
+        {
+            ClientId = client.Id, Name = "Existing", Email = "existing@example.com",
+            NormalizedEmail = "EXISTING@EXAMPLE.COM",
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        db.Clients.Add(client);
+        db.Add(contact);
+        await db.SaveChangesAsync();
+
+        var unauthenticated = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), workspaceId, authenticated: false));
+        var mismatched = new ClientContactService(db, new NoOpClientActivityService(),
+            new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => unauthenticated.CreateAsync(
+            workspaceId, client.Id,
+            new CreateClientContactRequest("New", "new@example.com", null, null), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => unauthenticated.UpdateAsync(
+            workspaceId, client.Id, contact.Id,
+            new UpdateClientContactRequest("Changed", "changed@example.com", null, null), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => mismatched.CreateAsync(
+            workspaceId, client.Id,
+            new CreateClientContactRequest("New", "new@example.com", null, null), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => mismatched.UpdateAsync(
+            workspaceId, client.Id, contact.Id,
+            new UpdateClientContactRequest("Changed", "changed@example.com", null, null), CancellationToken.None));
+
+        Assert.Single(await db.Set<ClientContact>().ToListAsync());
+        var persisted = await db.Set<ClientContact>().SingleAsync();
+        Assert.Equal("Existing", persisted.Name);
+        Assert.Equal("EXISTING@EXAMPLE.COM", persisted.NormalizedEmail);
+        Assert.Empty(await db.ClientActivityEvents.ToListAsync());
+    }
+
+    [Fact]
     public async Task DeleteAsync_RejectsUnauthenticatedActor()
     {
         await using var db = CreateDb();
