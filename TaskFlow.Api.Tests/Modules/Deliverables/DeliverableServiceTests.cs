@@ -138,4 +138,58 @@ public sealed class DeliverableServiceTests
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
+
+    [Fact]
+    public async Task Publish_RequiresWorkspaceOwnerOrAdmin()
+    {
+        var (db, workspaceId, ownerId, clientId, projectId) = await SeedAsync();
+        var root = Path.Combine(Path.GetTempPath(), "taskflow-deliverable-tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var ownerService = new DeliverableService(db, new TestCurrentUser(ownerId, workspaceId),
+                new LocalPrivateFileStorage(root, null));
+            var deliverable = await ownerService.CreateAsync(workspaceId, clientId,
+                new CreateDeliverableRequest(projectId, "Design", null, null), CancellationToken.None);
+            var memberId = Guid.NewGuid();
+            db.WorkspaceMembers.Add(new TaskFlow.Api.Modules.Workspaces.Entities.WorkspaceMember
+            { WorkspaceId = workspaceId, UserId = memberId, Role = "Member" });
+            await db.SaveChangesAsync();
+
+            var memberService = new DeliverableService(db, new TestCurrentUser(memberId, workspaceId),
+                new LocalPrivateFileStorage(root, null));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                memberService.PublishAsync(workspaceId, deliverable!.Id, CancellationToken.None));
+            Assert.Equal("draft", (await ownerService.GetAsync(workspaceId, deliverable!.Id, CancellationToken.None))!.Status);
+        }
+        finally
+        {
+            await db.DisposeAsync();
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task UploadVersion_RejectsUnsupportedExtensionBeforeWritingStorage()
+    {
+        var (db, workspaceId, ownerId, clientId, projectId) = await SeedAsync();
+        var root = Path.Combine(Path.GetTempPath(), "taskflow-deliverable-tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var storage = new LocalPrivateFileStorage(root, null);
+            var service = new DeliverableService(db, new TestCurrentUser(ownerId, workspaceId), storage);
+            var deliverable = await service.CreateAsync(workspaceId, clientId,
+                new CreateDeliverableRequest(projectId, "Design", null, null), CancellationToken.None);
+            await using var content = new MemoryStream(Encoding.ASCII.GetBytes("%PDF-1.7\\nsample"));
+            await Assert.ThrowsAsync<ArgumentException>(() => service.UploadVersionAsync(
+                workspaceId, deliverable!.Id, content, "design.webp", "image/webp", CancellationToken.None));
+            Assert.Empty(await db.DeliverableVersions.ToListAsync());
+            Assert.Empty(Directory.GetFiles(root));
+        }
+        finally
+        {
+            await db.DisposeAsync();
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
 }
