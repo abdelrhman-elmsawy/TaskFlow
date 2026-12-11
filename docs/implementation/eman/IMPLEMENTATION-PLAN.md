@@ -3,14 +3,14 @@
 **Repository:** `abdelrhman-elmsawy/TaskFlow`  
 **Target branch:** `main`  
 **Scope:** Clients, Deliverables, Client Portal  
-**Status:** Partial implementation on `main` — Clients, Contacts and client Activity are implemented with automated tests. The repository contains architecture/scope documents for Mostafa's Identity, Ahmed's Workspaces/Projects, and Eman's remaining modules, but the corresponding executable backend modules and runtime integrations are not present yet.
+**Status:** Substantial backend implementation is now present on main: Clients/Contacts/Activity, Workspace/Project membership foundations, client invitations and mappings, explicit ClientProjectAccess, Deliverables/version upload and private storage, client review/change requests, and isolated Client Portal read models. Remaining work includes final shared Identity registration/login and session integration, frontend hookup, milestone projection, deployment configuration, migrations, and live SQL Server/end-to-end verification.
 
 ## Current repository and implementation finding
-The repository now contains the ASP.NET Core API, EF Core/SQL Server foundation, tests and frontend adapters. Eman's implemented source currently covers client CRUD, contacts and paginated client activity. These paths have controller/service/model tests and recent GitHub Actions runs on `main` are green.
+The repository contains the ASP.NET Core API, EF Core/SQL Server foundation, Workspace/Project entities and services, Eman's client/deliverable/portal backend modules, and automated tests. The latest code CI run on main (#107) passed the Release build, 141 backend tests, and 18 frontend API-adapter tests.
 
-The implementation is intentionally incomplete beyond that slice. The current source tree does not yet contain Eman Deliverables or Client Portal modules, nor a real invitation/Identity mapping flow or explicit client-project grants. A repository-wide source-tree check also found no Workspace/WorkspaceMember/Project/ProjectMember backend entities, invitation services, email/storage adapters, or EF migration files; those concepts are described in backend specification documents only. Do not describe those capabilities as implemented, and do not create mock endpoints or substitute identity/storage/email behavior.
+Important remaining gaps are now integration and production-readiness gaps rather than missing core modules: client invitation acceptance requires an existing verified Identity account; SMTP and invitation URL settings must be supplied at deployment; frontend pages do not yet call all new endpoints; client-facing milestones require Ahd's approved projection; and the repository still has no EF migration files or model snapshot. Do not treat successful model tests as proof of a live SQL Server deployment.
 
-The existing workspace guard in the current client/activity paths compares the authenticated user's workspace claim to the route workspace. This is not a substitute for authoritative workspace membership or project-level authorization. Keep that limitation visible until Ahmed's membership/permission contracts are integrated.
+The original Clients/Contacts/Activity controllers still use the authenticated workspace claim guard and need to be upgraded to the new authoritative WorkspaceMember/ProjectMember checks. New Workspace/Project, invitations, access-grant, Deliverables and Client Portal services perform database-backed membership/resource checks. Do not treat the older claim-only Clients guard as production-complete.
 
 ## Required foundation handoff
 Before implementing dependent features, verify and integrate the shared runtime implementations. The repository has written architecture and execution specifications, but proposed endpoints and ownership notes in those documents are not themselves executable contracts. Verify, at minimum:
@@ -23,7 +23,11 @@ Before implementing dependent features, verify and integrate the shared runtime 
 
 Do not replace shared foundation files or create another DbContext/Identity store. Any migration must be coordinated with the project lead and validated against the shared SQL Server schema.
 
-## Workspace and Project data foundation (2026-12-11)\n\nThe first shared-domain implementation is now present on `main`: `Workspace`, `WorkspaceMember`, `Project`, and `ProjectMember`, with SQL Server EF configurations, unique membership constraints, role/status check constraints, restrictive owner/project relationships, model metadata tests, workspace create/list endpoints, and project create/list endpoints. Workspace creation persists the owner membership in the same `SaveChanges`; project creation is restricted to workspace Owner/Admin and adds the creator as a project member. Workspace member listing is membership-scoped; role changes are limited to Owner/Admin, only Owner may assign Admin, and the Owner row cannot be demoted or removed without a dedicated transfer flow. Removing a member revokes their project memberships in the same `SaveChanges`. Project-member management is limited to workspace Owner/Admin, and target users must already be workspace members; reads require workspace membership plus project membership for non-admin users. Project update/archive/restore are restricted to Owner/Admin and remain workspace-scoped; archive/restore are idempotent and maintain `ArchivedAtUtc`. Service tests cover owner membership creation, workspace isolation, project creation, role denial, owner protection, project-access revocation, and project-member subset enforcement. Still pending: workspace member/invitation lifecycle, project member management and subset validation for all mutation paths, edit/archive endpoints, migrations, and live SQL Server verification. The database-level model cannot alone guarantee that a project member also belongs to the owning workspace; that invariant must be enforced transactionally in the service layer.\n\n## Verified database migration readiness gate (2026-12-11)
+## Workspace and Project data foundation (2026-12-11)
+
+The first shared-domain implementation is now present on `main`: `Workspace`, `WorkspaceMember`, `Project`, and `ProjectMember`, with SQL Server EF configurations, unique membership constraints, role/status check constraints, restrictive owner/project relationships, model metadata tests, workspace create/list endpoints, and project create/list endpoints. Workspace creation persists the owner membership in the same `SaveChanges`; project creation is restricted to workspace Owner/Admin and adds the creator as a project member. Workspace member listing is membership-scoped; role changes are limited to Owner/Admin, only Owner may assign Admin, and the Owner row cannot be demoted or removed without a dedicated transfer flow. Removing a member revokes their project memberships in the same `SaveChanges`. Project-member management is limited to workspace Owner/Admin, and target users must already be workspace members; reads require workspace membership plus project membership for non-admin users. Project update/archive/restore are restricted to Owner/Admin and remain workspace-scoped; archive/restore are idempotent and maintain `ArchivedAtUtc`. Service tests cover owner membership creation, workspace isolation, project creation, role denial, owner protection, project-access revocation, and project-member subset enforcement. Still pending: workspace invitations, project templates and full frontend hookup, migrations, and live SQL Server verification. The database-level model cannot alone guarantee that a project member also belongs to the owning workspace; the service layer validates that subset invariant when adding members and revokes project memberships when a workspace member is removed.
+
+## Verified database migration readiness gate (2026-12-11)
 
 A fresh recursive inspection of the current `main` tree confirms that **no EF Core migration files or model snapshot are present anywhere in the repository**. In particular, `TaskFlow.Api/Data` currently contains only the configurations, constraint-error helper and `TaskFlowDbContext.cs`; it has no `Migrations` directory. The older scaffold inventory documents migration filenames, but those files are not present in the current Git tree and must not be treated as an applied or available baseline.
 
@@ -31,35 +35,51 @@ The current `Program.cs` registers `UseSqlServer(connectionString)` but does not
 
 **Gate:** do not hand-author an initial Identity migration or add a Clients-only migration until the project lead/Mostafa confirms the canonical Identity schema, migration ownership, and shared database baseline. Once approved, generate migrations with EF tooling from the actual current model, inspect the generated SQL, apply to a disposable SQL Server database, and verify constraints/indexes and rollback before marking this gate complete.
 
-## Client-to-project access grants (2026-12-11)\n\nAdded the explicit `ClientProjectAccess` persistence model and workspace-admin API. Grants require an active client and active project in the same workspace; duplicate active grants conflict, revoked grants can be reactivated, and revocation is idempotent. Access reads and mutations are scoped to workspace Owner/Admin. Tests cover grant/revoke/reactivate, cross-workspace rejection, and role denial. This is the internal grant layer only; client Identity mapping and portal read authorization remain separate gates.\n\n## Deliverables persistence foundation (2026-12-11)\n\nAdded the Deliverable, immutable metadata-oriented DeliverableVersion, DeliverableReview, and ChangeRequest entities with SQL Server configurations. The model constrains lifecycle/review/change-request states, positive version and file sizes, unique per-deliverable version numbers, unique storage keys, and idempotent review keys. Model tests inspect those constraints. A private local file-storage adapter is also present: opaque GUID keys, content hashing, bounded streaming writes, path-traversal rejection, and a hard check that storage is outside the web root. Tests cover save/read/delete, size-limit cleanup, invalid keys, and web-root isolation. Deliverable services and internal endpoints now cover create/list/read/update drafts, private version upload/download, submission, and Owner/Admin publication. Writes require workspace/project authorization and an active ClientProjectAccess grant; file uploads are limited to 50 MB and an extension/MIME allow-list with basic signature/package checks. Client-facing DTO isolation and client reviewer authentication are not implemented yet; internal DeliverableResponse includes internal notes and must not be reused in the portal. Migrations and live SQL Server verification remain pending.\n\n## Client reviews and change requests (2026-12-11)\n\nClient users with an active ClientUser mapping and active ClientProjectAccess can now review a published version with `approved`, `changes-requested`, or `rejected`. Review submission uses a caller-supplied idempotency key, rejects conflicting reuse, records a ChangeRequest for requested changes, updates the deliverable state, and writes a non-sensitive client activity event in the same SaveChanges operation. Deliverable uses SQL Server rowversion for concurrent review protection. Client portal read models continue exposing published artifacts after a decision while a new draft version is being prepared; internal notes remain excluded.\n\n## Change request handling and client activity (2026-12-11)\n\nInternal project Owner/Admin/Member users can list and transition open change requests to resolved/rejected, with idempotent repeated final transitions and conflict protection against changing an already-final state. Deliverable publication and client review decisions emit project-scoped activity events. The client portal activity feed only returns published/approved/changes-requested/rejected events for currently active client-user mappings and currently granted active projects; event metadata and internal notes are not exposed.\n\n## Verified 16-screen API coverage map (2026-12-11)
+## Client-to-project access grants (2026-12-11)
 
-This map was checked against the current frontend page scripts, `frontend/js/services/api/clients-service.js`, the three Clients controllers, and the module contract. "Connected" means a real adapter method and matching backend route exist; it does not mean end-to-end sign-in or authoritative membership is complete.
+Added the explicit `ClientProjectAccess` persistence model and workspace-admin API. Grants require an active client and active project in the same workspace; duplicate active grants conflict, revoked grants can be reactivated, and revocation is idempotent. Access reads and mutations are scoped to workspace Owner/Admin. Tests cover grant/revoke/reactivate, cross-workspace rejection, and role denial. Client Identity mapping, active-user checks, and portal read authorization are now integrated with this grant layer. Portal access is denied immediately when either the ClientUser mapping or the ClientProjectAccess grant is inactive.
 
-| # | Screen | Current API/UI evidence | State | Remaining gate |
+## Deliverables persistence foundation (2026-12-11)
+
+Added the Deliverable, immutable metadata-oriented DeliverableVersion, DeliverableReview, and ChangeRequest entities with SQL Server configurations. The model constrains lifecycle/review/change-request states, positive version and file sizes, unique per-deliverable version numbers, unique storage keys, and idempotent review keys. Model tests inspect those constraints. A private local file-storage adapter is also present: opaque GUID keys, content hashing, bounded streaming writes, path-traversal rejection, and a hard check that storage is outside the web root. Tests cover save/read/delete, size-limit cleanup, invalid keys, and web-root isolation. Deliverable services and internal endpoints now cover create/list/read/update drafts, private version upload/download, submission, and Owner/Admin publication. Writes require workspace/project authorization and an active ClientProjectAccess grant; file uploads are limited to 50 MB and an extension/MIME allow-list with basic signature/package checks. Client Portal uses separate allow-listed DTOs without internal notes, storage keys, or staff-only metadata. Client reviewer authentication is based on the verified Identity user mapped through ClientUser and active project grant. Migrations and live SQL Server verification remain pending.
+
+## Client reviews and change requests (2026-12-11)
+
+Client users with an active ClientUser mapping and active ClientProjectAccess can review a published version with approved, changes-requested, or rejected. Review submission uses an idempotency key, rejects conflicting reuse, records a ChangeRequest for requested changes, updates deliverable state, and writes a project-scoped activity event in the same SaveChanges operation. Deliverable uses SQL Server rowversion for concurrent review protection. Client Portal continues exposing the published artifact after a decision; internal notes remain excluded. Internal project Owner/Admin/Member users can list and resolve/reject open change requests.
+
+## Change request handling and client activity (2026-12-11)
+
+Internal project Owner/Admin/Member users can list and transition open change requests to resolved/rejected, with idempotent repeated final transitions and conflict protection against changing an already-final state. Deliverable publication and client review decisions emit project-scoped activity events. The client portal activity feed only returns published/approved/changes-requested/rejected events for currently active client-user mappings and currently granted active projects; event metadata and internal notes are not exposed.
+
+## Verified 16-screen API coverage map (2026-12-11)
+
+The backend endpoint coverage below was checked against the current controllers/services. "Backend ready" means a real route and service exist; it does not mean the existing frontend page is already wired to that route or that the deployment has Identity/SMTP/SQL migrations configured.
+
+| # | Screen | Backend/API evidence | State | Remaining gate |
 |---:|---|---|---|---|
-| 01 | Clients list | `clients.list` → GET clients; archive/restore actions have POST routes | Connected | Identity session + Ahmed membership authorization |
-| 02 | Add client | `clients.create` → POST clients | Connected | Identity session + Ahmed membership authorization |
-| 03 | Client details | `clients.get`, contacts list/mutations, activity paging | Connected | Identity session + authoritative membership |
-| 04 | Edit client | `clients.get/update/archive/restore` | Connected | Identity session + authoritative membership |
-| 05 | Invite client | UI loads the client but explicitly does not send an invitation | Blocked | Mostafa Identity mapping/email + Ahmed project-access contract |
-| 06 | Client portal dashboard | No portal API adapter/controller exists | Blocked | Mostafa identity + Ahmed grants + approved read projections |
-| 07 | Client project overview | No client-project access endpoint exists | Blocked | Ahmed project/workspace ownership and grant contract |
-| 08 | Client milestones | No client-facing milestone API exists | Blocked | Ahd-approved client-visible milestone projection + project grants |
-| 09 | Deliverables list | No Deliverables module/API exists | Blocked | Ahmed project authorization; approved lifecycle contract |
-| 10 | Deliverable details | No Deliverables module/API exists | Blocked | Project grants + safe client-visible projection |
-| 11 | Submit deliverable | No upload/submit endpoint exists | Blocked | Mostafa private file-storage adapter + Ahmed project ownership |
-| 12 | Deliverable versions | No version endpoint or private file adapter exists | Blocked | Mostafa storage + immutable version policy |
-| 13 | Deliverable review | No review/approval endpoint exists | Blocked | Deliverable lifecycle + project/client authorization |
-| 14 | Change requests list | No ChangeRequest module/API exists | Blocked | Deliverable lifecycle + authorized project scope |
-| 15 | Change request details | No ChangeRequest module/API exists | Blocked | Same as screen 14; ownership and concurrency rules |
-| 16 | Client activity | `clients.activity` → GET client activity with paging | Connected | Identity session + authoritative membership |
+| 01 | Clients list | GET clients, archive/restore; existing frontend adapter | Connected | Replace claim-only workspace guard with membership authorization |
+| 02 | Add client | POST clients; existing frontend adapter | Connected | Same authorization upgrade |
+| 03 | Client details | GET client, contacts, paginated activity | Connected | Same authorization upgrade |
+| 04 | Edit client | GET/update/archive/restore | Connected | Same authorization upgrade |
+| 05 | Invite client | Create/revoke invitation, accept token, list/revoke ClientUser mapping | Backend ready | Frontend hookup; SMTP config; existing verified Identity account required |
+| 06 | Client portal dashboard | GET client portal projects and activity | Backend ready | Frontend hookup and deployed Identity login |
+| 07 | Client project overview | GET granted project summary | Backend ready | Frontend hookup |
+| 08 | Client milestones | No approved client-facing milestone projection | Blocked | Ahd must expose an explicitly approved safe projection |
+| 09 | Deliverables list | Internal workspace list and client portal published list | Backend ready | Frontend hookup |
+| 10 | Deliverable details | Internal details and separate client-safe published detail | Backend ready | Frontend hookup |
+| 11 | Submit deliverable | Private file upload and submit endpoints | Backend ready | Frontend hookup; configure private storage; operational malware scanning remains recommended |
+| 12 | Deliverable versions | Version list, upload, internal download, client-published download | Backend ready | Frontend hookup and storage deployment config |
+| 13 | Deliverable review | Client approve/request-changes/reject endpoint | Backend ready | Frontend hookup and Identity acceptance test |
+| 14 | Change requests list | Internal list endpoint; client review creates change request | Partial | Client-side change-request listing UI/API projection still needed |
+| 15 | Change request details | Internal status endpoint resolves/rejects requests | Partial | Client-facing detail projection and frontend hookup still needed |
+| 16 | Client activity | Internal client activity and safe client portal activity feed | Backend ready | Frontend hookup |
 
 ### Integration findings from the actual adapter
 
 - The adapter intentionally rejects calls until a real in-memory access-token provider and active-workspace provider are configured. It does not contain a fake login or token fallback.
 - The Clients pages currently use the real API adapter; the invitation page is explicitly informational and does not create or send invitations.
 - The current detail page exposes internal client notes only in the internal Clients workspace UI. These notes must never be reused in Client Portal projections.
-- Project-picker UI helpers are presentation-only; they do not prove that project grants or project APIs exist.
+- Project-picker UI helpers remain presentation-only until connected to the Workspace/Project APIs and ClientProjectAccess grant routes.
 - Existing routes compare the authenticated workspace claim with the route workspace. They still require authoritative membership/permission integration before production authorization is considered complete.
 
 ## Ordered execution stages
@@ -120,15 +140,25 @@ These are planning paths only; align them with the actual project structure befo
 - Alaa: no task data exposed to clients unless an explicit safe projection is agreed.
 
 ## Current completion state
-- [x] TaskFlow API and shared EF Core/SQL Server foundation present in the repository.
-- [x] Client CRUD service/controller and workspace-scoped queries implemented.
-- [x] Client archive/restore lifecycle and archive timestamps implemented.
-- [x] Client contact list/create/update/delete, normalization, duplicate handling and primary-contact behavior implemented.
-- [x] Client activity allow-list, actor attribution, workspace/client scoping and atomic audit-event persistence implemented.
-- [x] Client/contact/activity controller and service tests expanded; latest `main` CI build and tests passed.
-- [ ] Replace claim-only workspace checks with authoritative membership/permission checks after Ahmed's contracts are available.
-- [ ] Implement invitation and Identity mapping after Mostafa's approved Identity/email contracts are available.
-- [ ] Implement explicit client-project access after Ahmed's project membership contracts are available.
-- [ ] Implement Deliverables, versions, reviews, approvals and change requests with approved private file-storage contracts.
-- [ ] Implement isolated Client Portal projections after identity, project-grant and Ahd milestone projection contracts are available.
-- [ ] Complete frontend integration, migrations, security tests and end-to-end acceptance for stages 01–12.
+
+- [x] ASP.NET Core API, shared EF Core/SQL Server DbContext and existing Identity user entity retained.
+- [x] Workspace and Project entities/configurations, creation/list/update/archive/restore paths, and membership role checks implemented.
+- [x] Project-member subset invariant enforced; target users must be workspace members.
+- [x] Client CRUD, Contacts, primary-contact constraints, archive/restore and activity implemented.
+- [x] Client invitations use random one-time tokens with only SHA-256 hashes persisted, expiry, revocation, SMTP delivery, and verified-email acceptance.
+- [x] ClientUser mappings can be listed/revoked; revoked mappings can be reinvited.
+- [x] ClientProjectAccess grants support same-workspace validation, revoke/reactivate and immediate portal access revocation.
+- [x] Deliverable lifecycle, immutable version metadata, private file storage, upload/download, submission and publication implemented.
+- [x] Uploads are size-limited, extension/MIME allow-listed, signature checked for supported types, hashed, and stored outside the web root under opaque keys.
+- [x] Client Portal read models expose only explicitly granted projects and published deliverables/versions; internal notes and storage keys are excluded.
+- [x] Client reviews support approval, requested changes and rejection with idempotency keys and SQL Server rowversion concurrency.
+- [x] Change requests can be listed and resolved/rejected by authorized internal workspace/project members.
+- [x] Client Portal activity feed filters to safe deliverable events for currently active client-user mappings and active project grants.
+- [x] CI #107 on commit c73d941 passed Release build, 141 backend tests and 18 frontend API-adapter tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48685353560).
+- [ ] Connect all new invitation, Deliverables, review, change-request and Client Portal endpoints to the existing frontend screens.
+- [ ] Replace claim-only workspace guards in the original Clients/Contacts/Activity controllers with authoritative membership checks.
+- [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account.
+- [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl) and private file storage root; define retention/backup and malware-scanning operations.
+- [ ] Implement client-visible milestones only after Ahd approves the projection; do not expose internal tasks or notes.
+- [ ] Add EF Core migrations only after the project lead/Mostafa confirms the canonical Identity baseline and migration ownership; apply to disposable SQL Server and verify rollback.
+- [ ] Run live SQL Server integration tests, cross-tenant security tests and end-to-end frontend acceptance for all 16 screens.
