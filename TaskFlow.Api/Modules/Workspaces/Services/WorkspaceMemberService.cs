@@ -79,11 +79,16 @@ public sealed class WorkspaceMemberService(TaskFlowDbContext db, ICurrentUserSer
 
     private async Task<bool> IsMemberAsync(Guid workspaceId, CancellationToken cancellationToken) =>
         currentUser.IsAuthenticated && currentUser.UserId is Guid userId &&
-        await db.WorkspaceMembers.AnyAsync(x => x.WorkspaceId == workspaceId && x.UserId == userId, cancellationToken);
+        await (from member in db.WorkspaceMembers
+               join workspace in db.Workspaces on member.WorkspaceId equals workspace.Id
+               where member.WorkspaceId == workspaceId && member.UserId == userId && !workspace.IsArchived
+               select member.Id).AnyAsync(cancellationToken);
 
     private async Task<string?> GetActorRoleAsync(Guid workspaceId, Guid actorId, CancellationToken cancellationToken) =>
-        await db.WorkspaceMembers.Where(x => x.WorkspaceId == workspaceId && x.UserId == actorId)
-            .Select(x => x.Role).SingleOrDefaultAsync(cancellationToken);
+        await (from member in db.WorkspaceMembers
+               join workspace in db.Workspaces on member.WorkspaceId equals workspace.Id
+               where member.WorkspaceId == workspaceId && member.UserId == actorId && !workspace.IsArchived
+               select member.Role).SingleOrDefaultAsync(cancellationToken);
 
     private Guid RequireUser()
     {
