@@ -116,7 +116,7 @@ public sealed class DeliverableService(
         var entity = await FindDeliverableAsync(workspaceId, deliverableId, cancellationToken);
         if (entity is null) return null;
         await EnsureCanWriteProjectAsync(workspaceId, entity.ProjectId, userId, cancellationToken);
-        if (entity.Status is not ("draft" or "changes-requested"))
+        if (entity.Status is not ("draft" or "changes-requested" or "rejected"))
             throw new InvalidOperationException("A new version can only be uploaded to a draft or changes-requested deliverable.");
 
         var safeName = Path.GetFileName(fileName.Replace('\\', '/'));
@@ -184,7 +184,7 @@ public sealed class DeliverableService(
         var entity = await FindDeliverableAsync(workspaceId, deliverableId, cancellationToken);
         if (entity is null) return false;
         await EnsureCanWriteProjectAsync(workspaceId, entity.ProjectId, userId, cancellationToken);
-        if (entity.Status is not ("draft" or "changes-requested"))
+        if (entity.Status is not ("draft" or "changes-requested" or "rejected"))
             throw new InvalidOperationException("Only draft or changes-requested deliverables can be submitted.");
         if (!await db.DeliverableVersions.AnyAsync(x => x.DeliverableId == deliverableId, cancellationToken))
             throw new InvalidOperationException("At least one file version is required before submission.");

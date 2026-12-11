@@ -22,6 +22,7 @@ public sealed class DeliverableDatabaseModelTests
         using var db = CreateDb();
         var entity = Entity<Deliverable>(db);
         var status = Assert.Single(entity.GetCheckConstraints(), x => x.Name == "CK_Deliverables_Status");
+        Assert.True(entity.FindProperty(nameof(Deliverable.RowVersion))!.IsConcurrencyToken);
         Assert.Contains("'draft'", status.Sql, StringComparison.Ordinal);
         Assert.Contains("'changes-requested'", status.Sql, StringComparison.Ordinal);
         Assert.Contains(entity.GetIndexes(), x =>

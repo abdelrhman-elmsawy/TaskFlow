@@ -26,7 +26,7 @@ public sealed class ClientPortalService(
             select new ClientPortalProjectResponse(
                 client.Id, client.Name, project.Id, project.Name, project.Description, project.UpdatedAtUtc,
                 db.Deliverables.Count(d => d.ClientId == clientId && d.ProjectId == project.Id &&
-                    d.Status == "published" && d.PublishedAtUtc != null)))
+                    (d.Status == "published" || d.Status == "approved" || d.Status == "changes-requested" || d.Status == "rejected") && d.PublishedAtUtc != null)))
             .ToListAsync(cancellationToken);
     }
 
@@ -44,7 +44,7 @@ public sealed class ClientPortalService(
             select new ClientPortalProjectResponse(
                 client.Id, client.Name, project.Id, project.Name, project.Description, project.UpdatedAtUtc,
                 db.Deliverables.Count(d => d.ClientId == clientId && d.ProjectId == project.Id &&
-                    d.Status == "published" && d.PublishedAtUtc != null)))
+                    (d.Status == "published" || d.Status == "approved" || d.Status == "changes-requested" || d.Status == "rejected") && d.PublishedAtUtc != null)))
             .SingleOrDefaultAsync(cancellationToken);
     }
 
@@ -55,7 +55,7 @@ public sealed class ClientPortalService(
         if (!await CanAccessProjectAsync(clientId, projectId, userId, cancellationToken)) return null;
         var deliverables = await db.Deliverables.AsNoTracking()
             .Where(x => x.ClientId == clientId && x.ProjectId == projectId &&
-                        x.Status == "published" && x.PublishedAtUtc != null)
+                        (x.Status == "published" || x.Status == "approved" || x.Status == "changes-requested" || x.Status == "rejected") && x.PublishedAtUtc != null)
             .OrderByDescending(x => x.PublishedAtUtc)
             .Select(x => new
             {
@@ -86,7 +86,7 @@ public sealed class ClientPortalService(
         if (!await CanAccessProjectAsync(clientId, projectId, userId, cancellationToken)) return null;
         var deliverable = await db.Deliverables.AsNoTracking()
             .Where(x => x.Id == deliverableId && x.ClientId == clientId && x.ProjectId == projectId &&
-                        x.Status == "published" && x.PublishedAtUtc != null)
+                        (x.Status == "published" || x.Status == "approved" || x.Status == "changes-requested" || x.Status == "rejected") && x.PublishedAtUtc != null)
             .Select(x => new
             {
                 x.Id, x.ProjectId, x.Title, x.Description, x.Status, PublishedAtUtc = x.PublishedAtUtc!.Value
@@ -112,7 +112,7 @@ public sealed class ClientPortalService(
             join deliverable in db.Deliverables.AsNoTracking() on file.DeliverableId equals deliverable.Id
             where file.Id == versionId && file.DeliverableId == deliverableId &&
                   deliverable.ClientId == clientId && deliverable.ProjectId == projectId &&
-                  deliverable.Status == "published" && deliverable.PublishedAtUtc != null &&
+                  (deliverable.Status == "published" || deliverable.Status == "approved" || deliverable.Status == "changes-requested" || deliverable.Status == "rejected") && deliverable.PublishedAtUtc != null &&
                   file.PublishedAtUtc != null
             select file).SingleOrDefaultAsync(cancellationToken);
         if (version is null) return null;

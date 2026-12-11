@@ -15,13 +15,14 @@ public sealed class DeliverableConfiguration : IEntityTypeConfiguration<Delivera
         {
             table.HasCheckConstraint("CK_Deliverables_Title_NotEmpty", "LEN(LTRIM(RTRIM([Title]))) > 0");
             table.HasCheckConstraint("CK_Deliverables_Status",
-                "[Status] IN ('draft', 'submitted', 'published', 'approved', 'changes-requested')");
+                "[Status] IN ('draft', 'submitted', 'published', 'approved', 'changes-requested', 'rejected')");
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Title).HasMaxLength(180).IsRequired();
         builder.Property(x => x.Description).HasMaxLength(4000);
         builder.Property(x => x.InternalNotes).HasMaxLength(4000);
         builder.Property(x => x.Status).HasMaxLength(24).IsRequired();
+        builder.Property(x => x.RowVersion).IsRowVersion();
         builder.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Project>().WithMany().HasForeignKey(x => x.ProjectId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);

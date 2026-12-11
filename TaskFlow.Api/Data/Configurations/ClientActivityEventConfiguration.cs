@@ -10,7 +10,7 @@ public sealed class ClientActivityEventConfiguration : IEntityTypeConfiguration<
     {
         builder.ToTable("ClientActivityEvents", table =>
             table.HasCheckConstraint("CK_ClientActivityEvents_Action",
-                "[Action] IN ('ClientCreated', 'ClientUpdated', 'ClientArchived', 'ClientRestored', 'ContactCreated', 'ContactUpdated', 'ContactDeleted')"));
+                "[Action] IN ('ClientCreated', 'ClientUpdated', 'ClientArchived', 'ClientRestored', 'ContactCreated', 'ContactUpdated', 'ContactDeleted', 'DeliverableApproved', 'DeliverableChangesRequested', 'DeliverableRejected')"));
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Action).HasMaxLength(80).IsRequired();
         builder.Property(x => x.MetadataJson).HasMaxLength(1000);

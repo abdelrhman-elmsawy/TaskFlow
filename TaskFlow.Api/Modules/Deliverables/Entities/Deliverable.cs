@@ -13,4 +13,5 @@ public sealed class Deliverable
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
     public DateTime? PublishedAtUtc { get; set; }
+    public byte[] RowVersion { get; set; } = [];
 }
