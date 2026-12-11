@@ -4,6 +4,10 @@ public sealed record ClientPortalClientResponse(Guid ClientId, string ClientName
 
 public sealed record ClientPortalActivityResponse(string Action, string Summary, DateTime OccurredAtUtc);
 
+public sealed record ClientPortalChangeRequestResponse(
+    Guid Id, Guid DeliverableVersionId, string Description, string Status,
+    DateTime CreatedAtUtc, DateTime? ResolvedAtUtc);
+
 public sealed record ClientPortalProjectResponse(
     Guid ClientId, string ClientName, Guid ProjectId, string ProjectName, string? Description,
     DateTime UpdatedAtUtc, int PublishedDeliverableCount);

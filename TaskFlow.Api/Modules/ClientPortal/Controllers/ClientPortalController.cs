@@ -55,6 +55,17 @@ public sealed class ClientPortalController(IClientPortalService portal) : Contro
         catch (UnauthorizedAccessException) { return Forbid(); }
     }
 
+    [HttpGet("projects/{projectId:guid}/deliverables/{deliverableId:guid}/change-requests")]
+    public async Task<IActionResult> ChangeRequests(Guid clientId, Guid projectId, Guid deliverableId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await portal.ListChangeRequestsAsync(clientId, projectId, deliverableId, cancellationToken);
+            return result is null ? NotFound() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
     [HttpGet("projects/{projectId:guid}/deliverables/{deliverableId:guid}")]
     public async Task<IActionResult> Deliverable(Guid clientId, Guid projectId, Guid deliverableId, CancellationToken cancellationToken)
     {

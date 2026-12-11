@@ -111,6 +111,19 @@
         versions.append(row);
       });
       item.append(versions);
+      const changeRequests = await api.clientPortal.deliverables.changeRequests(clientId, projectId, deliverable.id);
+      const requestSection = make("section", "portal-change-requests");
+      requestSection.append(make("h5", "", "Change requests"));
+      if (!changeRequests.length) requestSection.append(make("p", "muted", "No change requests yet."));
+      else changeRequests.forEach(request => {
+        const requestCard = make("article", "portal-change-request");
+        requestCard.append(make("p", "", request.description),
+          make("span", "portal-status", request.status),
+          make("time", "muted", new Date(request.createdAtUtc).toLocaleString()));
+        if (request.resolvedAtUtc) requestCard.append(make("p", "muted", "Updated " + new Date(request.resolvedAtUtc).toLocaleString()));
+        requestSection.append(requestCard);
+      });
+      item.append(requestSection);
       if (deliverable.status === "published" && deliverable.versions.length) {
         const comment = make("textarea", "portal-review-comment");
         comment.rows = 2;

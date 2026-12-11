@@ -311,12 +311,14 @@ test("global client portal and invitation acceptance calls work without a worksp
   const declined = await api.clients.invitations.decline("opaque-token");
   const projects = await api.clientPortal.projects.list("client/one");
   await api.clientPortal.activity("client/one", { page: 2, pageSize: 5 });
+  const changeRequests = await api.clientPortal.deliverables.changeRequests("client/one", "project-one", "deliverable-one");
 
   assert.equal(details.clientName, "Acme");
   assert.deepEqual(linkedClients, [{ clientId: "client-one", clientName: "Acme" }]);
   assert.equal(accepted, null);
   assert.equal(declined, null);
   assert.deepEqual(projects, []);
+  assert.deepEqual(changeRequests, []);
   assert.equal(calls[0].url, "https://api.example.test/api/v1/client-invitations/opaque-token");
   assert.equal(calls[0].options.headers.Authorization, undefined);
   assert.equal(calls[1].url, "https://api.example.test/api/v1/client-portal/clients");
@@ -326,6 +328,7 @@ test("global client portal and invitation acceptance calls work without a worksp
   assert.equal(calls[3].url, "https://api.example.test/api/v1/client-invitations/decline");
   assert.equal(calls[4].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/projects");
   assert.equal(calls[5].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/activity?page=2&pageSize=5");
+  assert.equal(calls[6].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/projects/project-one/deliverables/deliverable-one/change-requests");
   for (const call of calls.slice(2)) assert.equal(call.options.headers.Authorization, "Bearer client-token");
 });
 

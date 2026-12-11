@@ -90,6 +90,68 @@ public sealed class ClientPortalServiceTests
     }
 
     [Fact]
+    public async Task ClientPortalChangeRequests_ReturnOnlySafeFieldsForPublishedGrantedDeliverables()
+    {
+        await using var db = CreateDb();
+        var userId = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var workspace = new TaskFlow.Api.Modules.Workspaces.Entities.Workspace
+        {
+            Name = "Team", Slug = Guid.NewGuid().ToString("N"), OwnerUserId = ownerId,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var client = new TaskFlow.Api.Modules.Clients.Entities.Client
+        {
+            WorkspaceId = workspace.Id, CreatedByUserId = ownerId, Name = "Client", Company = "Client Co",
+            Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM",
+            Relationship = "corporate", Status = "active", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var project = new TaskFlow.Api.Modules.Projects.Entities.Project
+        {
+            WorkspaceId = workspace.Id, Name = "Website", CreatedByUserId = ownerId,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
+        var deliverable = new TaskFlow.Api.Modules.Deliverables.Entities.Deliverable
+        {
+            ClientId = client.Id, ProjectId = project.Id, Title = "Homepage",
+            Status = "published", CreatedByUserId = ownerId, CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow, PublishedAtUtc = DateTime.UtcNow
+        };
+        var version = new TaskFlow.Api.Modules.Deliverables.Entities.DeliverableVersion
+        {
+            DeliverableId = deliverable.Id, VersionNumber = 1, StorageKey = Guid.NewGuid().ToString("N"),
+            OriginalFileName = "homepage.pdf", ContentType = "application/pdf", SizeBytes = 10,
+            Sha256 = new string('A', 64), UploadedByUserId = ownerId, CreatedAtUtc = DateTime.UtcNow,
+            PublishedAtUtc = DateTime.UtcNow
+        };
+        var changeRequest = new TaskFlow.Api.Modules.Deliverables.Entities.ChangeRequest
+        {
+            DeliverableVersionId = version.Id, CreatedByUserId = userId,
+            Description = "Please adjust the footer.", Status = "open", CreatedAtUtc = DateTime.UtcNow
+        };
+        db.Workspaces.Add(workspace);
+        db.Clients.Add(client);
+        db.Projects.Add(project);
+        db.ClientUsers.Add(new TaskFlow.Api.Modules.Clients.Entities.ClientUser
+        { ClientId = client.Id, UserId = userId, LinkedAtUtc = DateTime.UtcNow, IsActive = true });
+        db.ClientProjectAccesses.Add(new TaskFlow.Api.Modules.Clients.Entities.ClientProjectAccess
+        { ClientId = client.Id, ProjectId = project.Id, GrantedByUserId = ownerId, GrantedAtUtc = DateTime.UtcNow });
+        db.Deliverables.Add(deliverable);
+        db.DeliverableVersions.Add(version);
+        db.ChangeRequests.Add(changeRequest);
+        await db.SaveChangesAsync();
+
+        var service = new ClientPortalService(db, new TestCurrentUser(userId, null), new FakeStorage([]));
+        var result = await service.ListChangeRequestsAsync(client.Id, project.Id, deliverable.Id, CancellationToken.None);
+
+        var visible = Assert.Single(result!);
+        Assert.Equal("Please adjust the footer.", visible.Description);
+        Assert.Equal("open", visible.Status);
+        Assert.DoesNotContain(typeof(TaskFlow.Api.Modules.ClientPortal.DTOs.ClientPortalChangeRequestResponse).GetProperties(),
+            property => property.Name == "CreatedByUserId");
+    }
+
+    [Fact]
     public async Task RevokedClientProjectGrant_RemovesPortalAccessImmediately()
     {
         await using var db = CreateDb();

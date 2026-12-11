@@ -23,6 +23,29 @@ public sealed class ClientPortalService(
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ClientPortalChangeRequestResponse>?> ListChangeRequestsAsync(
+        Guid clientId, Guid projectId, Guid deliverableId, CancellationToken cancellationToken)
+    {
+        var userId = RequireUser();
+        if (!await CanAccessProjectAsync(clientId, projectId, userId, cancellationToken)) return null;
+        var deliverableIsVisible = await db.Deliverables.AsNoTracking().AnyAsync(
+            x => x.Id == deliverableId && x.ClientId == clientId && x.ProjectId == projectId &&
+                 x.PublishedAtUtc != null &&
+                 x.Status is "published" or "approved" or "changes-requested" or "rejected",
+            cancellationToken);
+        if (!deliverableIsVisible) return null;
+        return await (
+            from request in db.ChangeRequests.AsNoTracking()
+            join version in db.DeliverableVersions.AsNoTracking()
+                on request.DeliverableVersionId equals version.Id
+            where version.DeliverableId == deliverableId
+            orderby request.CreatedAtUtc descending
+            select new ClientPortalChangeRequestResponse(
+                request.Id, request.DeliverableVersionId, request.Description,
+                request.Status, request.CreatedAtUtc, request.ResolvedAtUtc))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ClientPortalActivityResponse>?> ListActivityAsync(
         Guid clientId, int page, int pageSize, CancellationToken cancellationToken)
     {

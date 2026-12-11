@@ -265,6 +265,11 @@
           encodeURIComponent(projectId) + "/deliverables/" + encodeURIComponent(deliverableId) +
           "/versions/" + encodeURIComponent(versionId) + "/download", { responseType: "blob", signal });
       },
+      changeRequests(clientId, projectId, deliverableId, { signal } = {}) {
+        return requestGlobal("/client-portal/clients/" + encodeURIComponent(clientId) + "/projects/" +
+          encodeURIComponent(projectId) + "/deliverables/" + encodeURIComponent(deliverableId) +
+          "/change-requests", { signal });
+      },
       review(clientId, projectId, deliverableId, data, { signal } = {}) {
         return requestGlobal("/client-portal/clients/" + encodeURIComponent(clientId) + "/projects/" +
           encodeURIComponent(projectId) + "/deliverables/" + encodeURIComponent(deliverableId) +
