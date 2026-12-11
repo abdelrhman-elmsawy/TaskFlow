@@ -13,7 +13,7 @@ public sealed class ClientActivityService(TaskFlowDbContext db, ICurrentUserServ
     {
         "ClientCreated", "ClientUpdated", "ClientArchived", "ClientRestored",
         "ContactCreated", "ContactUpdated", "ContactDeleted",
-        "DeliverableApproved", "DeliverableChangesRequested", "DeliverableRejected"
+        "DeliverableApproved", "DeliverableChangesRequested", "DeliverableRejected", "DeliverablePublished"
     };
 
     public async Task AddAsync(Guid workspaceId, Guid clientId, string action, CancellationToken cancellationToken)

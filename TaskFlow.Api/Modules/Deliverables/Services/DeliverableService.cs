@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Api.Common.Files;
 using TaskFlow.Api.Data;
@@ -216,6 +217,8 @@ public sealed class DeliverableService(
         entity.Status = "published";
         entity.PublishedAtUtc = now;
         entity.UpdatedAtUtc = now;
+        AddActivityEvent(workspaceId, entity, userId, "DeliverablePublished",
+            new { deliverableId = entity.Id, projectId = entity.ProjectId, versionId = latest.Id, versionNumber = latest.VersionNumber });
         await db.SaveChangesAsync(cancellationToken);
         return true;
     }
@@ -312,6 +315,16 @@ public sealed class DeliverableService(
                 throw new ArgumentException("Office document package is invalid.", nameof(content));
             content.Position = originalPosition;
         }
+    }
+
+    private void AddActivityEvent(Guid workspaceId, Deliverable deliverable, Guid actorId, string action, object metadata)
+    {
+        db.ClientActivityEvents.Add(new ClientActivityEvent
+        {
+            WorkspaceId = workspaceId, ClientId = deliverable.ClientId, ProjectId = deliverable.ProjectId,
+            ActorUserId = actorId, Action = action, MetadataJson = JsonSerializer.Serialize(metadata),
+            OccurredAtUtc = DateTime.UtcNow
+        });
     }
 
     private static string ValidateTitle(string title)

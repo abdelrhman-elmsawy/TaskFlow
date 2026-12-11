@@ -5,6 +5,7 @@ public sealed class ClientActivityEvent
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid WorkspaceId { get; set; }
     public Guid ClientId { get; set; }
+    public Guid? ProjectId { get; set; }
     public Guid ActorUserId { get; set; }
     public string Action { get; set; } = string.Empty;
     // Deliberately limited to non-sensitive field names; never persist submitted values.

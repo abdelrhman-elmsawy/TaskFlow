@@ -11,6 +11,37 @@ public sealed class ClientPortalService(
     ICurrentUserService currentUser,
     IPrivateFileStorage storage) : IClientPortalService
 {
+    public async Task<IReadOnlyList<ClientPortalActivityResponse>?> ListActivityAsync(
+        Guid clientId, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        if (page < 1 || pageSize is < 1 or > 100 || page > int.MaxValue / pageSize)
+            throw new ArgumentException("Page must be positive and pageSize must be between 1 and 100.");
+        var userId = RequireUser();
+        if (!await CanAccessClientAsync(clientId, userId, cancellationToken)) return null;
+        return await (
+            from activity in db.ClientActivityEvents.AsNoTracking()
+            join mapping in db.ClientUsers.AsNoTracking() on activity.ClientId equals mapping.ClientId
+            join client in db.Clients.AsNoTracking() on activity.ClientId equals client.Id
+            join grant in db.ClientProjectAccesses.AsNoTracking()
+                on new { activity.ClientId, ProjectId = activity.ProjectId ?? Guid.Empty }
+                equals new { grant.ClientId, grant.ProjectId }
+            join project in db.Projects.AsNoTracking() on grant.ProjectId equals project.Id
+            where activity.ClientId == clientId && activity.ProjectId != null &&
+                  mapping.UserId == userId && mapping.IsActive && client.Status == "active" &&
+                  grant.IsActive && project.Status == "active" && client.WorkspaceId == project.WorkspaceId &&
+                  (activity.Action == "DeliverablePublished" || activity.Action == "DeliverableApproved" ||
+                   activity.Action == "DeliverableChangesRequested" || activity.Action == "DeliverableRejected")
+            orderby activity.OccurredAtUtc descending
+            select new ClientPortalActivityResponse(
+                activity.Action,
+                activity.Action == "DeliverablePublished" ? "A deliverable was published" :
+                activity.Action == "DeliverableApproved" ? "A deliverable was approved" :
+                activity.Action == "DeliverableChangesRequested" ? "Changes were requested on a deliverable" :
+                "A deliverable was rejected",
+                activity.OccurredAtUtc))
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ClientPortalProjectResponse>?> ListProjectsAsync(
         Guid clientId, CancellationToken cancellationToken)
     {

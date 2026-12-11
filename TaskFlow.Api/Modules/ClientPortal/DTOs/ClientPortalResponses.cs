@@ -1,6 +1,6 @@
 namespace TaskFlow.Api.Modules.ClientPortal.DTOs;
 
-public sealed record ClientPortalProjectResponse(
+public sealed record ClientPortalActivityResponse(string Action, string Summary, DateTime OccurredAtUtc);\n\npublic sealed record ClientPortalProjectResponse(
     Guid ClientId, string ClientName, Guid ProjectId, string ProjectName, string? Description,
     DateTime UpdatedAtUtc, int PublishedDeliverableCount);
 

@@ -86,7 +86,7 @@ public sealed class ClientReviewService(TaskFlowDbContext db, ICurrentUserServic
             .Select(x => x.WorkspaceId).SingleAsync(cancellationToken);
         db.ClientActivityEvents.Add(new ClientActivityEvent
         {
-            WorkspaceId = workspaceId, ClientId = clientId, ActorUserId = userId,
+            WorkspaceId = workspaceId, ClientId = clientId, ProjectId = projectId, ActorUserId = userId,
             Action = decision switch
             {
                 "approved" => "DeliverableApproved",

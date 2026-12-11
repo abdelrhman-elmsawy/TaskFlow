@@ -9,6 +9,19 @@ namespace TaskFlow.Api.Modules.ClientPortal.Controllers;
 [Route("api/v1/client-portal/clients/{clientId:guid}")]
 public sealed class ClientPortalController(IClientPortalService portal) : ControllerBase
 {
+    [HttpGet("activity")]
+    public async Task<IActionResult> Activity(Guid clientId, [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var result = await portal.ListActivityAsync(clientId, page, pageSize, cancellationToken);
+            return result is null ? Forbid() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
     [HttpGet("projects")]
     public async Task<IActionResult> Projects(Guid clientId, CancellationToken cancellationToken)
     {
