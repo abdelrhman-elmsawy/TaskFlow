@@ -11,7 +11,7 @@ public sealed class ClientDatabaseModelTests
 {
     private static TaskFlowDbContext CreateDb() =>
         new(new DbContextOptionsBuilder<TaskFlowDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            .UseSqlServer("Server=localhost;Database=TaskFlowModelTests;User Id=model_test;Password=not-a-real-password;TrustServerCertificate=True").Options);
 
     private static IEntityType Entity<T>(TaskFlowDbContext db) =>
         db.GetService<IDesignTimeModel>().Model.FindEntityType(typeof(T))!;
