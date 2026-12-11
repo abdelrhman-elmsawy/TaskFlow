@@ -124,10 +124,22 @@ public sealed class ClientPortalServiceTests
             Sha256 = new string('A', 64), UploadedByUserId = ownerId, CreatedAtUtc = DateTime.UtcNow,
             PublishedAtUtc = DateTime.UtcNow
         };
+        var unpublishedVersion = new TaskFlow.Api.Modules.Deliverables.Entities.DeliverableVersion
+        {
+            DeliverableId = deliverable.Id, VersionNumber = 2, StorageKey = Guid.NewGuid().ToString("N"),
+            OriginalFileName = "draft-homepage.pdf", ContentType = "application/pdf", SizeBytes = 10,
+            Sha256 = new string('B', 64), UploadedByUserId = ownerId, CreatedAtUtc = DateTime.UtcNow
+        };
         var changeRequest = new TaskFlow.Api.Modules.Deliverables.Entities.ChangeRequest
         {
             DeliverableVersionId = version.Id, CreatedByUserId = userId,
             Description = "Please adjust the footer.", Status = "open", CreatedAtUtc = DateTime.UtcNow
+        };
+        var unpublishedChangeRequest = new TaskFlow.Api.Modules.Deliverables.Entities.ChangeRequest
+        {
+            DeliverableVersionId = unpublishedVersion.Id, CreatedByUserId = userId,
+            Description = "This request belongs to an unpublished version.", Status = "open",
+            CreatedAtUtc = DateTime.UtcNow
         };
         db.Workspaces.Add(workspace);
         db.Clients.Add(client);
@@ -137,8 +149,8 @@ public sealed class ClientPortalServiceTests
         db.ClientProjectAccesses.Add(new TaskFlow.Api.Modules.Clients.Entities.ClientProjectAccess
         { ClientId = client.Id, ProjectId = project.Id, GrantedByUserId = ownerId, GrantedAtUtc = DateTime.UtcNow });
         db.Deliverables.Add(deliverable);
-        db.DeliverableVersions.Add(version);
-        db.ChangeRequests.Add(changeRequest);
+        db.DeliverableVersions.AddRange(version, unpublishedVersion);
+        db.ChangeRequests.AddRange(changeRequest, unpublishedChangeRequest);
         await db.SaveChangesAsync();
 
         var service = new ClientPortalService(db, new TestCurrentUser(userId, null), new FakeStorage([]));
@@ -147,6 +159,7 @@ public sealed class ClientPortalServiceTests
         var visible = Assert.Single(result!);
         Assert.Equal("Please adjust the footer.", visible.Description);
         Assert.Equal("open", visible.Status);
+        Assert.DoesNotContain(result!, item => item.Description.Contains("unpublished", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(typeof(TaskFlow.Api.Modules.ClientPortal.DTOs.ClientPortalChangeRequestResponse).GetProperties(),
             property => property.Name == "CreatedByUserId");
     }
