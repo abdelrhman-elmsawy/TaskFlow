@@ -39,6 +39,8 @@ public sealed class ProjectMemberService(TaskFlowDbContext db, ICurrentUserServi
         Guid workspaceId, Guid projectId, Guid targetUserId, string role, CancellationToken cancellationToken)
     {
         var actorId = RequireUser();
+        if (targetUserId == Guid.Empty)
+            throw new ArgumentException("A valid workspace member user ID is required.", nameof(targetUserId));
         if (!AllowedRoles.Contains(role))
             throw new ArgumentException("Project member role must be Member or Viewer.", nameof(role));
         if (!await CanManageProjectAsync(workspaceId, projectId, actorId, cancellationToken))
