@@ -1,0 +1,66 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TaskFlow.Api.Modules.ClientPortal.Services;
+
+namespace TaskFlow.Api.Modules.ClientPortal.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api/v1/client-portal/clients/{clientId:guid}")]
+public sealed class ClientPortalController(IClientPortalService portal) : ControllerBase
+{
+    [HttpGet("projects")]
+    public async Task<IActionResult> Projects(Guid clientId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await portal.ListProjectsAsync(clientId, cancellationToken);
+            return result is null ? Forbid() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
+    [HttpGet("projects/{projectId:guid}")]
+    public async Task<IActionResult> Project(Guid clientId, Guid projectId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await portal.GetProjectAsync(clientId, projectId, cancellationToken);
+            return result is null ? NotFound() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
+    [HttpGet("projects/{projectId:guid}/deliverables")]
+    public async Task<IActionResult> Deliverables(Guid clientId, Guid projectId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await portal.ListDeliverablesAsync(clientId, projectId, cancellationToken);
+            return result is null ? NotFound() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
+    [HttpGet("projects/{projectId:guid}/deliverables/{deliverableId:guid}")]
+    public async Task<IActionResult> Deliverable(Guid clientId, Guid projectId, Guid deliverableId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await portal.GetDeliverableAsync(clientId, projectId, deliverableId, cancellationToken);
+            return result is null ? NotFound() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
+    [HttpGet("projects/{projectId:guid}/deliverables/{deliverableId:guid}/versions/{versionId:guid}/download")]
+    public async Task<IActionResult> Download(Guid clientId, Guid projectId, Guid deliverableId, Guid versionId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await portal.DownloadVersionAsync(clientId, projectId, deliverableId, versionId, cancellationToken);
+            return result is null ? NotFound() : File(result.Content, result.ContentType, result.FileName);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+}

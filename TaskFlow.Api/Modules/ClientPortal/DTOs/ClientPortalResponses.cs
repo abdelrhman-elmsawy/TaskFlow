@@ -1,0 +1,14 @@
+namespace TaskFlow.Api.Modules.ClientPortal.DTOs;
+
+public sealed record ClientPortalProjectResponse(
+    Guid ClientId, string ClientName, Guid ProjectId, string ProjectName, string? Description,
+    DateTime UpdatedAtUtc, int PublishedDeliverableCount);
+
+public sealed record ClientPortalVersionResponse(
+    Guid Id, int VersionNumber, string FileName, string ContentType, long SizeBytes, DateTime PublishedAtUtc);
+
+public sealed record ClientPortalDeliverableResponse(
+    Guid Id, Guid ProjectId, string Title, string? Description, string Status,
+    DateTime PublishedAtUtc, IReadOnlyList<ClientPortalVersionResponse> Versions);
+
+public sealed record ClientPortalDownload(Stream Content, string FileName, string ContentType);
