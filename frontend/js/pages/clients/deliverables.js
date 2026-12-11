@@ -89,6 +89,15 @@
         <div class="deliverable-card__header"><h3>${esc(item.title)}</h3><span class="deliverable-status">${esc(item.status)}</span></div>
         <p>${esc(item.description || "No client-visible description.")}</p>
         <details><summary>Internal notes</summary><p>${esc(item.internalNotes || "No internal notes.")}</p></details>
+        ${item.status === "draft" ? `
+          <details><summary>Edit deliverable details</summary>
+            <form data-edit-deliverable-form="${esc(item.id)}">
+              <label class="form-field"><span>Title</span><input name="title" maxlength="180" required value="${esc(item.title)}"></label>
+              <label class="form-field"><span>Client-visible description</span><textarea name="description" rows="2" maxlength="4000">${esc(item.description || "")}</textarea></label>
+              <label class="form-field"><span>Internal notes</span><textarea name="internalNotes" rows="2" maxlength="4000">${esc(item.internalNotes || "")}</textarea></label>
+              <button class="button secondary" type="submit">Save Changes</button>
+            </form>
+          </details>` : ""}
         <div class="deliverable-actions">
           <button class="button secondary" type="button" data-load-versions="${esc(item.id)}">Versions & Files</button>
           ${item.status === "draft" ? `<button class="button secondary" type="button" data-submit-deliverable="${esc(item.id)}">Submit for Review</button>` : ""}
@@ -133,21 +142,30 @@
   }
 
   root.addEventListener("submit", async event => {
-    if (event.target.id !== "createDeliverableForm") return;
-    event.preventDefault();
     const form = event.target;
+    if (form.id !== "createDeliverableForm" && !form.matches("[data-edit-deliverable-form]")) return;
+    event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      await api.clients.deliverables.create(clientId, {
-        projectId: form.elements.projectId.value,
-        title: form.elements.title.value.trim(),
-        description: form.elements.description.value.trim() || null,
-        internalNotes: form.elements.internalNotes.value.trim() || null
-      });
-      notify("Deliverable created.");
+      if (form.id === "createDeliverableForm") {
+        await api.clients.deliverables.create(clientId, {
+          projectId: form.elements.projectId.value,
+          title: form.elements.title.value.trim(),
+          description: form.elements.description.value.trim() || null,
+          internalNotes: form.elements.internalNotes.value.trim() || null
+        });
+        notify("Deliverable created.");
+      } else {
+        await api.clients.deliverables.update(form.dataset.editDeliverableForm, {
+          title: form.elements.title.value.trim(),
+          description: form.elements.description.value.trim() || null,
+          internalNotes: form.elements.internalNotes.value.trim() || null
+        });
+        notify("Deliverable details updated.");
+      }
       await refresh();
-    } catch (error) { notify(error.message || "Could not create deliverable.", true); }
+    } catch (error) { notify(error.message || "Could not save deliverable.", true); }
     finally { button.disabled = false; }
   });
 
