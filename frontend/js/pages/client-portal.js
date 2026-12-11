@@ -42,13 +42,32 @@
       card.append(make("h3", "", project.projectName));
       if (project.description) card.append(make("p", "", project.description));
       card.append(make("p", "muted", project.publishedDeliverableCount + " published deliverables"));
-      const open = make("button", "btn btn-primary", "View deliverables");
+      const open = make("button", "btn btn-primary", "View project details");
       open.type = "button";
       open.addEventListener("click", async () => {
         open.disabled = true;
-        try { await showDeliverables(client.clientId, project.projectId, card); }
-        catch (error) { card.append(make("p", "error", error.message || "Unable to load deliverables.")); }
-        finally { open.disabled = false; }
+        try {
+          const details = await api.clientPortal.projects.get(client.clientId, project.projectId);
+          card.querySelector(".portal-project-details")?.remove();
+          const summary = make("section", "portal-project-details");
+          summary.append(
+            make("p", "", details.description || "No additional project description."),
+            make("time", "muted", "Updated " + new Date(details.updatedAtUtc).toLocaleString()),
+            make("p", "muted", details.publishedDeliverableCount + " published deliverables")
+          );
+          const deliverablesButton = make("button", "btn btn-outline", "View deliverables");
+          deliverablesButton.type = "button";
+          deliverablesButton.addEventListener("click", async () => {
+            deliverablesButton.disabled = true;
+            try { await showDeliverables(client.clientId, project.projectId, card); }
+            catch (error) { summary.append(make("p", "error", error.message || "Unable to load deliverables.")); }
+            finally { deliverablesButton.disabled = false; }
+          });
+          summary.append(deliverablesButton);
+          card.append(summary);
+        } catch (error) {
+          card.append(make("p", "error", error.message || "Unable to load project details."));
+        } finally { open.disabled = false; }
       });
       card.append(open);
       projectSection.append(card);
