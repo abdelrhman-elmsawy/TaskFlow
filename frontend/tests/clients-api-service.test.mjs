@@ -157,6 +157,9 @@ test("client invitation page submits a real invitation through the API adapter",
   assert.doesNotThrow(() => new vm.Script(page));
   assert.match(page, /api\.clients\.get/);
   assert.match(page, /api\.clients\.invitations\.create/);
+  assert.match(page, /api\.projects\.list/);
+  assert.match(page, /api\.clients\.projectAccess\.grant/);
+  assert.match(page, /api\.clients\.projectAccess\.revoke/);
   assert.match(page, /Send Invitation/);
   assert.match(page, /expiresAtUtc/);
   assert.doesNotMatch(page, /createInvitation|mock-invitation-service|No invitation has been created or sent/);
@@ -339,7 +342,10 @@ test("workspace invitation and project grant operations use the workspace-scoped
   });
   await api.clients.invitations.create("client-one", "person@example.test");
   await api.clients.projectAccess.grant("client-one", "project-one");
+  await api.clients.projectAccess.revoke("client-one", "project-one");
   assert.equal(calls[0].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/invitations`);
   assert.deepEqual(JSON.parse(calls[0].options.body), { email: "person@example.test" });
   assert.equal(calls[1].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/projects/project-one/access`);
+  assert.equal(calls[2].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/projects/project-one/access`);
+  assert.equal(calls[2].options.method, "DELETE");
 });
