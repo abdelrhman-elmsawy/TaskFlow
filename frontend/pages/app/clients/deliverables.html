@@ -6,11 +6,13 @@
   <meta name="taskflow-api-base-url" content="">
   <title>Client Deliverables — TaskFlow</title>
   <link rel="stylesheet" href="../../../css/foundation/tokens.css">
-  <link rel="stylesheet" href="../../../css/layouts/app-shell.css">
-  <link rel="stylesheet" href="../../../css/components/controls.css">
   <link rel="stylesheet" href="../../../css/pages/clients/clients-list.css">
   <link rel="stylesheet" href="../../../css/pages/clients/client-screens.css">
   <style>
+    body{background:var(--page-bg,#f7f8fa);font-family:Inter,Arial,sans-serif}
+    .deliverables-shell{width:min(1120px,calc(100% - 32px));margin:32px auto}
+    .deliverables-brand{display:inline-flex;gap:8px;align-items:center;color:var(--text-primary,#1f2937);font-weight:700;text-decoration:none}
+    .deliverables-heading{margin:28px 0}
     .deliverable-form,.deliverable-card,.deliverable-version,.change-request-row{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:18px;margin:14px 0}
     .deliverable-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .deliverable-card__header,.deliverable-actions,.deliverable-version{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -19,28 +21,23 @@
     .deliverable-actions{margin-top:14px}
     .deliverable-list{display:grid;gap:12px}
     .deliverable-error{color:#b42318}
-    .deliverable-success{color:#067647}
     .deliverable-muted{color:#64748b}
     @media(max-width:700px){.deliverable-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="primarySidebar" aria-expanded="false"><i data-lucide="menu"></i></button>
-  <button class="sidebar-overlay" id="sidebarOverlay" type="button" aria-label="Close navigation" tabindex="-1"></button>
-  <div class="app-shell">
-    <aside class="sidebar" id="primarySidebar" aria-label="Primary navigation">
-      <a class="brand" href="index.html"><img src="../../../assets/images/logo.jpeg" alt="TaskFlow — Plan, Organize, Achieve"></a>
-      <nav class="sidebar-nav" id="sidebarNav"></nav>
-      <button class="workspace-switcher" type="button"><span class="workspace-avatar"><i data-lucide="briefcase-business"></i></span><span class="workspace-copy"><strong>Workspace unavailable</strong><span>Not connected</span></span><i class="workspace-chevron" data-lucide="chevron-down"></i></button>
-    </aside>
-    <section class="app-main">
-      <header class="topbar"><div class="topbar-search"><i data-lucide="search"></i><span>Search projects, tasks...</span></div><div class="topbar-actions"><button class="icon-button notification-button" type="button"><i data-lucide="bell"></i><span class="notification-dot"></span></button><button class="profile-button" type="button"><span class="profile-avatar">—</span><i data-lucide="chevron-down"></i></button></div></header>
-      <main class="screen-page" id="deliverablesPage"><section class="detail-card"><p>Loading deliverables…</p></section></main>
-    </section>
+  <div class="deliverables-shell">
+    <a class="deliverables-brand" href="index.html">TaskFlow <span aria-hidden="true">/</span> Clients</a>
+    <header class="deliverables-heading">
+      <h1>Client Deliverables</h1>
+      <p>Manage project deliverables, versions, publication and client change requests.</p>
+    </header>
+    <main class="screen-page" id="deliverablesPage" aria-live="polite">
+      <section class="detail-card"><p>Loading deliverables…</p></section>
+    </main>
+    <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   </div>
-  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script src="../../../js/services/api/clients-service.js"></script>
-  <script src="../../../js/taskflow-icons.js"></script>
   <script src="../../../js/pages/clients/deliverables.js"></script>
 </body>
 </html>
