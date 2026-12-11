@@ -1,101 +1,99 @@
-/* ========================================
-   CLIENT INVITATION PAGE
-   Clients are never added to the internal workspace.
-   Accepting leads to the Client Portal only.
-======================================== */
+(function () {
+  "use strict";
 
-import {
-    acceptInvitation,
-    declineInvitation,
-    getInvitation
-} from "../../services/mock/mock-invitation-service.js";
+  const api = window.TaskFlowClientsApi;
+  const token = new URLSearchParams(window.location.search).get("token");
+  const state = document.getElementById("invite-state");
+  const alertBox = document.getElementById("invite-state-alert");
+  const title = alertBox.querySelector("[data-alert-title]");
+  const message = alertBox.querySelector("[data-alert-message]");
+  const actions = document.getElementById("invite-actions");
+  const acceptButton = document.getElementById("invite-accept");
+  const declineButton = document.getElementById("invite-decline");
 
-import { ROUTES, getQueryParam } from "../../core/paths.js";
+  function setField(name, value) {
+    const field = document.querySelector('[data-field="' + name + '"]');
+    if (field) field.textContent = value || "—";
+  }
 
-import {
-    bindInvitationActions,
-    fillFields,
-    showInvitationState
-} from "../../modules/invitation-view.js";
+  function showState(heading, detail, success = false) {
+    state.hidden = false;
+    alertBox.hidden = false;
+    alertBox.className = success ? "tf-alert tf-alert--success" : "tf-alert tf-alert--warning";
+    title.textContent = heading;
+    message.textContent = detail;
+  }
 
+  function setBusy(busy) {
+    acceptButton.disabled = busy;
+    declineButton.disabled = busy;
+  }
 
-const root = document.querySelector('[data-invitation-kind="client"]');
-
-
-function getStateCopy(invitation) {
-    return {
-        "new-account": {
-            variant: "info",
-            title: "Sign in or create an account to accept",
-            message: `This invitation was sent to ${invitation.invitedEmail}. Sign in with that address, or create an account and verify it first.`,
-            actions: [
-                { label: "Sign In", href: ROUTES.login, variant: "primary" },
-                { label: "Create Account", href: ROUTES.register }
-            ],
-            disableCard: false
-        },
-        expired: {
-            variant: "warning",
-            title: "This invitation has expired",
-            message: `Ask ${invitation.organizationName} to send you a new project invitation.`,
-            actions: [{ label: "Back to Home", href: ROUTES.home }]
-        },
-        revoked: {
-            variant: "error",
-            title: "This invitation is no longer available",
-            message: `${invitation.organizationName} has withdrawn access to this project.`,
-            actions: [{ label: "Back to Home", href: ROUTES.home }]
-        },
-        accepted: {
-            variant: "success",
-            title: "Invitation already accepted",
-            message: `You can already follow ${invitation.projectName} in your Client Portal.`,
-            actions: [{ label: "Open Client Portal", href: ROUTES.clientPortal, variant: "primary" }],
-            disableCard: false
-        },
-        mismatch: {
-            variant: "warning",
-            title: "This invitation is for a different email",
-            message: `This invitation was sent to ${invitation.invitedEmail}. Sign in with that address to accept it.`,
-            actions: [{ label: "Sign In With Another Account", href: ROUTES.login, variant: "primary" }]
-        }
-    };
-}
-
-
-async function initializeClientInvitationPage() {
-    if (!root) {
-        return;
+  async function init() {
+    if (!token) {
+      actions.hidden = true;
+      showState("Invitation link is incomplete", "Open the full invitation link from the email you received.");
+      return;
     }
 
-    const invitation = await getInvitation("client", getQueryParam("state"));
-
-    fillFields(root, invitation);
-
-    if (invitation.state !== "pending") {
-        showInvitationState(root, getStateCopy(invitation)[invitation.state]);
-
-        return;
+    const configuredBaseUrl = document.querySelector('meta[name="taskflow-api-base-url"]')?.content?.trim()
+      || window.TASKFLOW_API_BASE_URL;
+    if (!configuredBaseUrl) {
+      actions.hidden = true;
+      showState("Invitation service is not configured", "The application administrator must configure the TaskFlow API base URL before this invitation can be opened.");
+      return;
     }
 
-    bindInvitationActions(root, {
-        onAccept: () => acceptInvitation(invitation),
-        onDecline: () => declineInvitation(invitation),
-        acceptedState: {
-            variant: "success",
-            title: "Invitation accepted",
-            message: `You can now follow ${invitation.projectName} in your Client Portal.`,
-            actions: [{ label: "Open Client Portal", href: ROUTES.clientPortal, variant: "primary" }],
-            disableCard: false
-        },
-        declinedState: {
-            variant: "info",
-            title: "Invitation declined",
-            message: `You won't have access to ${invitation.projectName}. (Demo: no notification is sent.)`,
-            actions: [{ label: "Back to Home", href: ROUTES.home }]
-        }
+    try {
+      api.configure({
+        baseUrl: configuredBaseUrl,
+        getAccessToken: () => window.TaskFlowIdentity?.getAccessToken?.() ?? null
+      });
+      const invitation = await api.clients.invitations.get(token);
+      setField("organizationName", invitation.clientName);
+      setField("projectName", "Shared client portal");
+      setField("projectSummary", "Only projects explicitly shared with this client will be visible.");
+      setField("teamName", "TaskFlow");
+      setField("duration", "Expires " + new Date(invitation.expiresAtUtc).toLocaleString());
+      setField("invitedEmail", invitation.email);
+      showState("Invitation ready", "This invitation was sent to " + invitation.email +
+        ". Sign in with that verified email address to accept it.", true);
+    } catch (error) {
+      actions.hidden = true;
+      showState("Invitation is invalid or expired", error.message || "Ask the workspace team to send a new invitation.");
+      return;
+    }
+
+    acceptButton.addEventListener("click", async () => {
+      setBusy(true);
+      try {
+        await api.clients.invitations.accept(token);
+        actions.hidden = true;
+        showState("Invitation accepted", "Your client account is now linked. You can open the client portal after signing in.", true);
+      } catch (error) {
+        setBusy(false);
+        showState(error.status === 401 ? "Sign in required" : "Invitation could not be accepted",
+          error.status === 401
+            ? "Sign in with the verified email address that received this invitation, then return to this link."
+            : (error.message || "Please retry or ask the sender for a new invitation."));
+      }
     });
-}
 
+    declineButton.addEventListener("click", async () => {
+      setBusy(true);
+      try {
+        await api.clients.invitations.decline(token);
+        actions.hidden = true;
+        showState("Invitation declined", "This invitation has been revoked. The sender can issue a new one if needed.", true);
+      } catch (error) {
+        setBusy(false);
+        showState(error.status === 401 ? "Sign in required" : "Invitation could not be declined",
+          error.status === 401
+            ? "Sign in with the verified email address that received this invitation, then return to this link."
+            : (error.message || "Please retry."));
+      }
+    });
+  }
 
-initializeClientInvitationPage();
+  init();
+})();

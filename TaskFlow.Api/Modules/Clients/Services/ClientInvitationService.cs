@@ -18,6 +18,40 @@ public sealed class ClientInvitationService(
 {
     private static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
 
+    public async Task<ClientInvitationDetailsResponse?> GetPendingAsync(
+        string token, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(token)) return null;
+        var tokenHash = HashToken(token);
+        var now = DateTime.UtcNow;
+        return await (
+            from invitation in db.ClientInvitations.AsNoTracking()
+            join client in db.Clients.AsNoTracking() on invitation.ClientId equals client.Id
+            where invitation.TokenHash == tokenHash && invitation.AcceptedAtUtc == null &&
+                  invitation.RevokedAtUtc == null && invitation.ExpiresAtUtc > now && client.Status == "active"
+            select new ClientInvitationDetailsResponse(client.Name, invitation.Email, invitation.ExpiresAtUtc))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> DeclineAsync(string token, CancellationToken cancellationToken)
+    {
+        var userId = RequireUser();
+        if (string.IsNullOrWhiteSpace(token)) return false;
+        var tokenHash = HashToken(token);
+        var now = DateTime.UtcNow;
+        var invitation = await db.ClientInvitations.SingleOrDefaultAsync(
+            x => x.TokenHash == tokenHash && x.AcceptedAtUtc == null &&
+                 x.RevokedAtUtc == null && x.ExpiresAtUtc > now, cancellationToken);
+        if (invitation is null) return false;
+        var user = await db.Users.SingleOrDefaultAsync(x => x.Id == userId, cancellationToken);
+        if (user is null || !user.EmailConfirmed ||
+            !string.Equals(user.NormalizedEmail, invitation.NormalizedEmail, StringComparison.Ordinal))
+            throw new UnauthorizedAccessException("Sign in with the verified email address that received this invitation.");
+        invitation.RevokedAtUtc = now;
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     public async Task<ClientInvitationResponse?> CreateAsync(
         Guid workspaceId, Guid clientId, string emailAddress, CancellationToken cancellationToken)
     {

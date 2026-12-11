@@ -11,6 +11,18 @@ public sealed class ClientPortalService(
     ICurrentUserService currentUser,
     IPrivateFileStorage storage) : IClientPortalService
 {
+    public async Task<IReadOnlyList<ClientPortalClientResponse>> ListClientsAsync(CancellationToken cancellationToken)
+    {
+        var userId = RequireUser();
+        return await (
+            from mapping in db.ClientUsers.AsNoTracking()
+            join client in db.Clients.AsNoTracking() on mapping.ClientId equals client.Id
+            where mapping.UserId == userId && mapping.IsActive && client.Status == "active"
+            orderby client.Name
+            select new ClientPortalClientResponse(client.Id, client.Name, client.Company))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ClientPortalActivityResponse>?> ListActivityAsync(
         Guid clientId, int page, int pageSize, CancellationToken cancellationToken)
     {

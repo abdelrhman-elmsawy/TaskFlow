@@ -40,10 +40,18 @@ public sealed class ClientInvitationsController(IClientInvitationService invitat
 }
 
 [ApiController]
-[Authorize]
 [Route("api/v1/client-invitations")]
 public sealed class ClientInvitationAcceptanceController(IClientInvitationService invitations) : ControllerBase
 {
+    [AllowAnonymous]
+    [HttpGet("{token}")]
+    public async Task<IActionResult> Get(string token, CancellationToken cancellationToken)
+    {
+        var result = await invitations.GetPendingAsync(token, cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    [Authorize]
     [HttpPost("accept")]
     public async Task<IActionResult> Accept(AcceptClientInvitationRequest request, CancellationToken cancellationToken)
     {
@@ -53,5 +61,16 @@ public sealed class ClientInvitationAcceptanceController(IClientInvitationServic
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (InvalidOperationException ex) { return Conflict(new { error = ex.Message }); }
+    }
+
+    [Authorize]
+    [HttpPost("decline")]
+    public async Task<IActionResult> Decline(AcceptClientInvitationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await invitations.DeclineAsync(request.Token, cancellationToken) ? NoContent() : NotFound();
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
     }
 }

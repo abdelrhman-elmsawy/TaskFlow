@@ -159,8 +159,14 @@
       revoke(clientId, invitationId, { signal } = {}) {
         return request(clientPath(clientId) + "/invitations/" + encodeURIComponent(invitationId), { method: "DELETE", signal });
       },
+      get(token, { signal } = {}) {
+        return requestGlobal("/client-invitations/" + encodeURIComponent(token), { allowAnonymous: true, signal });
+      },
       accept(token, { signal } = {}) {
         return requestGlobal("/client-invitations/accept", { method: "POST", body: { token }, signal });
+      },
+      decline(token, { signal } = {}) {
+        return requestGlobal("/client-invitations/decline", { method: "POST", body: { token }, signal });
       }
     },
     users: {

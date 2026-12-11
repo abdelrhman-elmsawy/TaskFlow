@@ -283,25 +283,32 @@ test("global client portal and invitation acceptance calls work without a worksp
   const api = loadAdapter(async (url, options) => {
     calls.push({ url, options });
     return {
-      status: options.method === "POST" && url.endsWith("/accept") ? 204 : 200,
+      status: url.endsWith("/accept") || url.endsWith("/decline") ? 204 : 200,
       ok: true,
       headers: { get: () => "application/json" },
-      json: async () => ({ projects: [] })
+      json: async () => ({ projects: [], clientName: "Acme" })
     };
   });
   api.configure({ baseUrl: "https://api.example.test", getAccessToken: () => "client-token" });
 
+  const details = await api.clients.invitations.get("opaque-token");
   const accepted = await api.clients.invitations.accept("opaque-token");
+  const declined = await api.clients.invitations.decline("opaque-token");
   const projects = await api.clientPortal.projects.list("client/one");
   await api.clientPortal.activity("client/one", { page: 2, pageSize: 5 });
 
+  assert.equal(details.clientName, "Acme");
   assert.equal(accepted, null);
-  assert.deepEqual(projects, { projects: [] });
-  assert.equal(calls[0].url, "https://api.example.test/api/v1/client-invitations/accept");
-  assert.deepEqual(JSON.parse(calls[0].options.body), { token: "opaque-token" });
-  assert.equal(calls[1].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/projects");
-  assert.equal(calls[2].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/activity?page=2&pageSize=5");
-  for (const call of calls) assert.equal(call.options.headers.Authorization, "Bearer client-token");
+  assert.equal(declined, null);
+  assert.deepEqual(projects, { projects: [], clientName: "Acme" });
+  assert.equal(calls[0].url, "https://api.example.test/api/v1/client-invitations/opaque-token");
+  assert.equal(calls[0].options.headers.Authorization, undefined);
+  assert.equal(calls[1].url, "https://api.example.test/api/v1/client-invitations/accept");
+  assert.deepEqual(JSON.parse(calls[1].options.body), { token: "opaque-token" });
+  assert.equal(calls[2].url, "https://api.example.test/api/v1/client-invitations/decline");
+  assert.equal(calls[3].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/projects");
+  assert.equal(calls[4].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/activity?page=2&pageSize=5");
+  for (const call of calls.slice(1)) assert.equal(call.options.headers.Authorization, "Bearer client-token");
 });
 
 test("workspace invitation and project grant operations use the workspace-scoped routes", async () => {
