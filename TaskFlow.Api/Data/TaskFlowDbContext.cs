@@ -13,6 +13,7 @@ public sealed class TaskFlowDbContext(DbContextOptions<TaskFlowDbContext> option
 {
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ClientActivityEvent> ClientActivityEvents => Set<ClientActivityEvent>();
+    public DbSet<ClientProjectAccess> ClientProjectAccesses => Set<ClientProjectAccess>();
     public DbSet<Workspace> Workspaces => Set<Workspace>();
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
     public DbSet<Project> Projects => Set<Project>();

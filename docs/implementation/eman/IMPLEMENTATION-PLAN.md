@@ -31,7 +31,7 @@ The current `Program.cs` registers `UseSqlServer(connectionString)` but does not
 
 **Gate:** do not hand-author an initial Identity migration or add a Clients-only migration until the project lead/Mostafa confirms the canonical Identity schema, migration ownership, and shared database baseline. Once approved, generate migrations with EF tooling from the actual current model, inspect the generated SQL, apply to a disposable SQL Server database, and verify constraints/indexes and rollback before marking this gate complete.
 
-## Verified 16-screen API coverage map (2026-12-11)
+## Client-to-project access grants (2026-12-11)\n\nAdded the explicit `ClientProjectAccess` persistence model and workspace-admin API. Grants require an active client and active project in the same workspace; duplicate active grants conflict, revoked grants can be reactivated, and revocation is idempotent. Access reads and mutations are scoped to workspace Owner/Admin. Tests cover grant/revoke/reactivate, cross-workspace rejection, and role denial. This is the internal grant layer only; client Identity mapping and portal read authorization remain separate gates.\n\n## Verified 16-screen API coverage map (2026-12-11)
 
 This map was checked against the current frontend page scripts, `frontend/js/services/api/clients-service.js`, the three Clients controllers, and the module contract. "Connected" means a real adapter method and matching backend route exist; it does not mean end-to-end sign-in or authoritative membership is complete.
 

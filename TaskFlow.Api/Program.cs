@@ -21,6 +21,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IClientContactService, ClientContactService>();
 builder.Services.AddScoped<IClientActivityService, ClientActivityService>();
+builder.Services.AddScoped<IClientProjectAccessService, ClientProjectAccessService>();
 builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
 builder.Services.AddScoped<IWorkspaceMemberService, WorkspaceMemberService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
