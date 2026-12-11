@@ -159,6 +159,7 @@ These are planning paths only; align them with the actual project structure befo
 - [x] Connect the Client Portal dashboard to linked-client/project lists, safe project details, published deliverables, version downloads, client reviews, change-request history and safe activity feed.
 - [x] Align deliverable file picker with the backend extension/MIME allow-list, show uploads only in allowed lifecycle states, enforce the 50 MB limit client-side, and defer object-URL revocation until downloads start.
 - [x] Filter client-visible change-request history to requests attached to published versions only.
+- [x] Invalidate invitation details, acceptance and decline when the target client is archived; verify no portal mapping is created.
 - [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account and the shared token provider.
 - [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl), API base URL meta values, TaskFlowIdentity.getAccessToken, TaskFlowWorkspace.getActiveWorkspaceId, and private file storage root; define retention/backup and malware-scanning operations.
 - [ ] Add EF Core migrations only after the project lead/Mostafa confirms the canonical Identity baseline and migration ownership; apply to disposable SQL Server and verify rollback.
