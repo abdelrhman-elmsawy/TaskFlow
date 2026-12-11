@@ -47,6 +47,8 @@ public sealed class ClientInvitationAcceptanceController(IClientInvitationServic
     [HttpGet("{token}")]
     public async Task<IActionResult> Get(string token, CancellationToken cancellationToken)
     {
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers.Pragma = "no-cache";
         var result = await invitations.GetPendingAsync(token, cancellationToken);
         return result is null ? NotFound() : Ok(result);
     }
