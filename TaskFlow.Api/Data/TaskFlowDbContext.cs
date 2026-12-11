@@ -14,6 +14,8 @@ public sealed class TaskFlowDbContext(DbContextOptions<TaskFlowDbContext> option
 {
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ClientActivityEvent> ClientActivityEvents => Set<ClientActivityEvent>();
+    public DbSet<ClientUser> ClientUsers => Set<ClientUser>();
+    public DbSet<ClientInvitation> ClientInvitations => Set<ClientInvitation>();
     public DbSet<ClientProjectAccess> ClientProjectAccesses => Set<ClientProjectAccess>();
     public DbSet<Deliverable> Deliverables => Set<Deliverable>();
     public DbSet<DeliverableVersion> DeliverableVersions => Set<DeliverableVersion>();
