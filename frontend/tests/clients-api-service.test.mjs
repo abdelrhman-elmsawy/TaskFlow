@@ -397,6 +397,7 @@ test("internal deliverables page is wired to create, upload, publish and manage 
   assert.match(page, /api\.clients\.deliverables\.publish/);
   assert.match(page, /api\.clients\.deliverables\.changeRequests/);
   assert.match(page, /api\.clients\.deliverables\.updateChangeRequest/);
+  assert.match(page, /window\.setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 1000\)/);
   assert.match(html, /services\/api\/clients-service\.js/);
   assert.match(html, /js\/pages\/clients\/deliverables\.js/);
   assert.match(details, /deliverables\.html\?id=/);
