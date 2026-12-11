@@ -24,6 +24,7 @@ builder.Services.AddScoped<IClientActivityService, ClientActivityService>();
 builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
 builder.Services.AddScoped<IWorkspaceMemberService, WorkspaceMemberService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
 
 var jwt = builder.Configuration.GetSection("Authentication:Jwt");
 var signingKey = jwt["SigningKey"];
