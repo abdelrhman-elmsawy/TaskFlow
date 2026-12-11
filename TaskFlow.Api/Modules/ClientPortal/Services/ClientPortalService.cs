@@ -31,7 +31,8 @@ public sealed class ClientPortalService(
         var deliverableIsVisible = await db.Deliverables.AsNoTracking().AnyAsync(
             x => x.Id == deliverableId && x.ClientId == clientId && x.ProjectId == projectId &&
                  x.PublishedAtUtc != null &&
-                 x.Status is "published" or "approved" or "changes-requested" or "rejected",
+                 (x.Status == "published" || x.Status == "approved" ||
+                  x.Status == "changes-requested" || x.Status == "rejected"),
             cancellationToken);
         if (!deliverableIsVisible) return null;
         return await (
