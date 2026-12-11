@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Clients.Entities;
+using TaskFlow.Api.Modules.Deliverables.Entities;
 using TaskFlow.Api.Modules.Projects.Entities;
 using TaskFlow.Api.Modules.Workspaces.Entities;
 
@@ -14,6 +15,10 @@ public sealed class TaskFlowDbContext(DbContextOptions<TaskFlowDbContext> option
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ClientActivityEvent> ClientActivityEvents => Set<ClientActivityEvent>();
     public DbSet<ClientProjectAccess> ClientProjectAccesses => Set<ClientProjectAccess>();
+    public DbSet<Deliverable> Deliverables => Set<Deliverable>();
+    public DbSet<DeliverableVersion> DeliverableVersions => Set<DeliverableVersion>();
+    public DbSet<DeliverableReview> DeliverableReviews => Set<DeliverableReview>();
+    public DbSet<ChangeRequest> ChangeRequests => Set<ChangeRequest>();
     public DbSet<Workspace> Workspaces => Set<Workspace>();
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
     public DbSet<Project> Projects => Set<Project>();
