@@ -160,6 +160,8 @@ test("client invitation page submits a real invitation through the API adapter",
   assert.match(page, /api\.projects\.list/);
   assert.match(page, /api\.clients\.projectAccess\.grant/);
   assert.match(page, /api\.clients\.projectAccess\.revoke/);
+  assert.match(page, /api\.clients\.users\.list/);
+  assert.match(page, /api\.clients\.users\.revoke/);
   assert.match(page, /Send Invitation/);
   assert.match(page, /expiresAtUtc/);
   assert.doesNotMatch(page, /createInvitation|mock-invitation-service|No invitation has been created or sent/);
@@ -346,11 +348,16 @@ test("workspace invitation and project grant operations use the workspace-scoped
   await api.clients.invitations.create("client-one", "person@example.test");
   await api.clients.projectAccess.grant("client-one", "project-one");
   await api.clients.projectAccess.revoke("client-one", "project-one");
+  await api.clients.users.list("client-one");
+  await api.clients.users.revoke("client-one", "user-one");
   assert.equal(calls[0].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/invitations`);
   assert.deepEqual(JSON.parse(calls[0].options.body), { email: "person@example.test" });
   assert.equal(calls[1].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/projects/project-one/access`);
   assert.equal(calls[2].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/projects/project-one/access`);
   assert.equal(calls[2].options.method, "DELETE");
+  assert.equal(calls[3].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/users`);
+  assert.equal(calls[4].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/users/user-one`);
+  assert.equal(calls[4].options.method, "DELETE");
 });
 
 
