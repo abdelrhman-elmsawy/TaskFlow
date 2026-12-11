@@ -18,6 +18,7 @@ public sealed class WorkspaceMemberServiceTests
         await using var db = CreateDb();
         var ownerId = Guid.NewGuid();
         var memberId = Guid.NewGuid();
+        var secondOwnerId = Guid.NewGuid();
         var workspace = new TaskFlow.Api.Modules.Workspaces.Entities.Workspace
         {
             Name = "Team", Slug = "team", OwnerUserId = ownerId,
@@ -28,14 +29,16 @@ public sealed class WorkspaceMemberServiceTests
             new TaskFlow.Api.Modules.Workspaces.Entities.WorkspaceMember
             { WorkspaceId = workspace.Id, UserId = ownerId, Role = "Owner" },
             new TaskFlow.Api.Modules.Workspaces.Entities.WorkspaceMember
-            { WorkspaceId = workspace.Id, UserId = memberId, Role = "Member" });
+            { WorkspaceId = workspace.Id, UserId = memberId, Role = "Member" },
+            new TaskFlow.Api.Modules.Workspaces.Entities.WorkspaceMember
+            { WorkspaceId = workspace.Id, UserId = secondOwnerId, Role = "Owner" });
         await db.SaveChangesAsync();
 
         var service = new WorkspaceMemberService(db, new TestCurrentUser(ownerId, workspace.Id));
         Assert.True(await service.UpdateRoleAsync(workspace.Id, memberId, "Admin", CancellationToken.None));
         Assert.Equal("Admin", (await db.WorkspaceMembers.SingleAsync(x => x.UserId == memberId)).Role);
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.UpdateRoleAsync(workspace.Id, ownerId, "Member", CancellationToken.None));
+            service.UpdateRoleAsync(workspace.Id, secondOwnerId, "Member", CancellationToken.None));
     }
 
     [Fact]
