@@ -197,6 +197,10 @@
       } else if (button.dataset.uploadVersion) {
         const file = card.querySelector("[data-version-file]")?.files?.[0];
         if (!file) { notify("Choose a file first.", true); return; }
+        if (file.size > 50 * 1024 * 1024) {
+          notify("Files must be 50 MB or smaller.", true);
+          return;
+        }
         button.disabled = true;
         await api.clients.deliverables.uploadVersion(id, file);
         notify("New version uploaded.");
