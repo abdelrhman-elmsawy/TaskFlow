@@ -12,9 +12,11 @@ public sealed class ProjectService(TaskFlowDbContext db, ICurrentUserService cur
     {
         if (!await IsWorkspaceMemberAsync(workspaceId, cancellationToken)) return null;
         var userId = currentUser.UserId!.Value;
-        var role = await db.WorkspaceMembers.AsNoTracking()
-            .Where(x => x.WorkspaceId == workspaceId && x.UserId == userId)
-            .Select(x => x.Role).SingleAsync(cancellationToken);
+        var role = await (
+            from member in db.WorkspaceMembers.AsNoTracking()
+            join workspace in db.Workspaces.AsNoTracking() on member.WorkspaceId equals workspace.Id
+            where member.WorkspaceId == workspaceId && member.UserId == userId && !workspace.IsArchived
+            select member.Role).SingleAsync(cancellationToken);
         var query = db.Projects.AsNoTracking().Where(x => x.WorkspaceId == workspaceId && x.Status == "active");
         if (role is not ("Owner" or "Admin"))
             query = query.Where(project => db.ProjectMembers.Any(member =>
@@ -29,9 +31,11 @@ public sealed class ProjectService(TaskFlowDbContext db, ICurrentUserService cur
     {
         var userId = currentUser.UserId;
         if (!currentUser.IsAuthenticated || userId is null) throw new UnauthorizedAccessException();
-        var role = await db.WorkspaceMembers.AsNoTracking()
-            .Where(x => x.WorkspaceId == workspaceId && x.UserId == userId)
-            .Select(x => x.Role).SingleOrDefaultAsync(cancellationToken);
+        var role = await (
+            from member in db.WorkspaceMembers.AsNoTracking()
+            join workspace in db.Workspaces.AsNoTracking() on member.WorkspaceId equals workspace.Id
+            where member.WorkspaceId == workspaceId && member.UserId == userId && !workspace.IsArchived
+            select member.Role).SingleOrDefaultAsync(cancellationToken);
         if (role is null) return null;
         if (role is not ("Owner" or "Admin"))
             throw new UnauthorizedAccessException("Only workspace owners and admins can create projects.");
@@ -58,5 +62,8 @@ public sealed class ProjectService(TaskFlowDbContext db, ICurrentUserService cur
 
     private async Task<bool> IsWorkspaceMemberAsync(Guid workspaceId, CancellationToken cancellationToken) =>
         currentUser.IsAuthenticated && currentUser.UserId is Guid userId &&
-        await db.WorkspaceMembers.AnyAsync(x => x.WorkspaceId == workspaceId && x.UserId == userId, cancellationToken);
+        await (from member in db.WorkspaceMembers
+               join workspace in db.Workspaces on member.WorkspaceId equals workspace.Id
+               where member.WorkspaceId == workspaceId && member.UserId == userId && !workspace.IsArchived
+               select member.Id).AnyAsync(cancellationToken);
 }
