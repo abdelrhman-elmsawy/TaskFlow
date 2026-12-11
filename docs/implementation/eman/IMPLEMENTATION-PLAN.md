@@ -31,6 +31,37 @@ The current `Program.cs` registers `UseSqlServer(connectionString)` but does not
 
 **Gate:** do not hand-author an initial Identity migration or add a Clients-only migration until the project lead/Mostafa confirms the canonical Identity schema, migration ownership, and shared database baseline. Once approved, generate migrations with EF tooling from the actual current model, inspect the generated SQL, apply to a disposable SQL Server database, and verify constraints/indexes and rollback before marking this gate complete.
 
+## Verified 16-screen API coverage map (2026-12-11)
+
+This map was checked against the current frontend page scripts, `frontend/js/services/api/clients-service.js`, the three Clients controllers, and the module contract. "Connected" means a real adapter method and matching backend route exist; it does not mean end-to-end sign-in or authoritative membership is complete.
+
+| # | Screen | Current API/UI evidence | State | Remaining gate |
+|---:|---|---|---|---|
+| 01 | Clients list | `clients.list` → GET clients; archive/restore actions have POST routes | Connected | Identity session + Ahmed membership authorization |
+| 02 | Add client | `clients.create` → POST clients | Connected | Identity session + Ahmed membership authorization |
+| 03 | Client details | `clients.get`, contacts list/mutations, activity paging | Connected | Identity session + authoritative membership |
+| 04 | Edit client | `clients.get/update/archive/restore` | Connected | Identity session + authoritative membership |
+| 05 | Invite client | UI loads the client but explicitly does not send an invitation | Blocked | Mostafa Identity mapping/email + Ahmed project-access contract |
+| 06 | Client portal dashboard | No portal API adapter/controller exists | Blocked | Mostafa identity + Ahmed grants + approved read projections |
+| 07 | Client project overview | No client-project access endpoint exists | Blocked | Ahmed project/workspace ownership and grant contract |
+| 08 | Client milestones | No client-facing milestone API exists | Blocked | Ahd-approved client-visible milestone projection + project grants |
+| 09 | Deliverables list | No Deliverables module/API exists | Blocked | Ahmed project authorization; approved lifecycle contract |
+| 10 | Deliverable details | No Deliverables module/API exists | Blocked | Project grants + safe client-visible projection |
+| 11 | Submit deliverable | No upload/submit endpoint exists | Blocked | Mostafa private file-storage adapter + Ahmed project ownership |
+| 12 | Deliverable versions | No version endpoint or private file adapter exists | Blocked | Mostafa storage + immutable version policy |
+| 13 | Deliverable review | No review/approval endpoint exists | Blocked | Deliverable lifecycle + project/client authorization |
+| 14 | Change requests list | No ChangeRequest module/API exists | Blocked | Deliverable lifecycle + authorized project scope |
+| 15 | Change request details | No ChangeRequest module/API exists | Blocked | Same as screen 14; ownership and concurrency rules |
+| 16 | Client activity | `clients.activity` → GET client activity with paging | Connected | Identity session + authoritative membership |
+
+### Integration findings from the actual adapter
+
+- The adapter intentionally rejects calls until a real in-memory access-token provider and active-workspace provider are configured. It does not contain a fake login or token fallback.
+- The Clients pages currently use the real API adapter; the invitation page is explicitly informational and does not create or send invitations.
+- The current detail page exposes internal client notes only in the internal Clients workspace UI. These notes must never be reused in Client Portal projections.
+- Project-picker UI helpers are presentation-only; they do not prove that project grants or project APIs exist.
+- Existing routes compare the authenticated workspace claim with the route workspace. They still require authoritative membership/permission integration before production authorization is considered complete.
+
 ## Ordered execution stages
 
 | Stage | Priority | Scope | Exit criteria |
