@@ -84,7 +84,11 @@
         <span class="profile-avatar-large">${escapeHtml(client.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase())}</span>
         <div class="client-profile-copy"><h2>${escapeHtml(client.name)}</h2><span>${escapeHtml(client.company)}</span></div>
         <span class="status ${escapeHtml(client.status)}">${escapeHtml(client.status)}</span>
-        <div class="profile-strip-actions"><a class="button secondary" href="edit.html?id=${encodeURIComponent(client.id)}">Edit Client</a></div>
+        <div class="profile-strip-actions">
+          <a class="button secondary" href="edit.html?id=${encodeURIComponent(client.id)}">Edit Client</a>
+          <a class="button secondary" href="invite.html?id=${encodeURIComponent(client.id)}">Invite / Project Access</a>
+          <a class="button primary" href="deliverables.html?id=${encodeURIComponent(client.id)}">Manage Deliverables</a>
+        </div>
       </section>
       <div class="details-layout">
         <div class="details-left">
@@ -103,8 +107,9 @@
             <div class="section-heading-row"><h2>Contacts (<span id="contactCount">${contacts.length}</span>)</h2><button class="button primary" type="button" id="addContactButton">Add Contact</button></div>
             <div id="clientContacts"></div><div id="contactEditor" hidden></div>
           </section>
-          <section class="detail-card"><h2>Linked Projects</h2><p>Project linking is unavailable until the Projects ownership and client-link API is integrated.</p></section>
-          <section class="detail-card"><h2>Portal Access</h2><p>Portal invitations are unavailable until the Identity and invitation delivery integrations are connected.</p></section>
+          <section class="detail-card"><h2>Project Access</h2><p>Choose which active workspace projects this client can access. The invitation workflow applies explicit project grants.</p><a class="button secondary" href="invite.html?id=${encodeURIComponent(client.id)}">Manage Project Access</a></section>
+          <section class="detail-card"><h2>Client Portal</h2><p>Invite a verified client account and manage the projects shared with it.</p><a class="button secondary" href="invite.html?id=${encodeURIComponent(client.id)}">Send Invitation</a></section>
+          <section class="detail-card"><h2>Deliverables</h2><p>Create deliverables, upload versions, publish files and manage client change requests.</p><a class="button primary" href="deliverables.html?id=${encodeURIComponent(client.id)}">Open Deliverables</a></section>
         </div>
         <section class="detail-card recent-activity"><div class="section-heading-row"><h2>Client Activity (${activity.totalCount ?? activity.items?.length ?? 0})</h2><span id="activityPageLabel"></span></div>
           <div id="clientActivityItems">${activity.items?.length ? `<ol>${activity.items.map((item) => `<li><strong>${escapeHtml(item.action)}</strong><span>${formatDate(item.occurredAtUtc)}</span></li>`).join("")}</ol>` : "<p>No activity has been recorded for this client.</p>"}</div>

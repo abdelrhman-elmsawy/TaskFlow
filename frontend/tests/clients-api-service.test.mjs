@@ -365,3 +365,21 @@ test("invitation acceptance page validates the server token and uses authenticat
   assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /Globiq Project|Trade Document Agent|Globiq Team/);
 });
+
+
+test("internal deliverables page is wired to create, upload, publish and manage change requests", async () => {
+  const page = await readFile(new URL("../js/pages/clients/deliverables.js", import.meta.url), "utf8");
+  const html = await readFile(new URL("../pages/app/clients/deliverables.html", import.meta.url), "utf8");
+  const details = await readFile(new URL("../js/pages/clients/client-details-api.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /api\.clients\.deliverables\.list/);
+  assert.match(page, /api\.clients\.deliverables\.create/);
+  assert.match(page, /api\.clients\.deliverables\.uploadVersion/);
+  assert.match(page, /api\.clients\.deliverables\.submit/);
+  assert.match(page, /api\.clients\.deliverables\.publish/);
+  assert.match(page, /api\.clients\.deliverables\.changeRequests/);
+  assert.match(page, /api\.clients\.deliverables\.updateChangeRequest/);
+  assert.match(html, /services\/api\/clients-service\.js/);
+  assert.match(html, /js\/pages\/clients\/deliverables\.js/);
+  assert.match(details, /deliverables\.html\?id=/);
+});
