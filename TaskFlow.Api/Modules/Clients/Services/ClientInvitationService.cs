@@ -159,9 +159,12 @@ public sealed class ClientInvitationService(
         var userId = RequireUser();
         var normalizedToken = HashToken(token);
         var now = DateTime.UtcNow;
-        var invitation = await db.ClientInvitations.SingleOrDefaultAsync(
-            x => x.TokenHash == normalizedToken && x.AcceptedAtUtc == null &&
-                 x.RevokedAtUtc == null && x.ExpiresAtUtc > now, cancellationToken);
+        var invitation = await (
+            from item in db.ClientInvitations
+            join client in db.Clients on item.ClientId equals client.Id
+            where item.TokenHash == normalizedToken && item.AcceptedAtUtc == null &&
+                  item.RevokedAtUtc == null && item.ExpiresAtUtc > now && client.Status == "active"
+            select item).SingleOrDefaultAsync(cancellationToken);
         if (invitation is null) return false;
 
         var user = await db.Users.SingleOrDefaultAsync(x => x.Id == userId, cancellationToken);
