@@ -32,7 +32,7 @@ public sealed class ClientProjectAccessService(TaskFlowDbContext db, ICurrentUse
         if (!await CanManageWorkspaceAsync(workspaceId, actorId, cancellationToken))
             throw new UnauthorizedAccessException();
         var client = await db.Clients.SingleOrDefaultAsync(
-            x => x.Id == clientId && x.WorkspaceId == workspaceId && x.Status != "archived", cancellationToken);
+            x => x.Id == clientId && x.WorkspaceId == workspaceId && x.Status == "active", cancellationToken);
         if (client is null) return null;
         var project = await db.Projects.SingleOrDefaultAsync(
             x => x.Id == projectId && x.WorkspaceId == workspaceId && x.Status == "active", cancellationToken);
