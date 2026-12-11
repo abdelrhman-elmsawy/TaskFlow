@@ -390,6 +390,7 @@ test("internal deliverables page is wired to create, upload, publish and manage 
   assert.match(page, /changes-requested.*rejected/s);
   assert.match(page, /accept="\.pdf,\.png,\.jpg,\.jpeg,\.docx,\.xlsx,\.pptx,\.zip,\.txt"/);
   assert.doesNotMatch(page, /\.webp/);
+  assert.match(page, /file\.size > 50 \* 1024 \* 1024/);
   assert.match(page, /api\.clients\.deliverables\.submit/);
   assert.match(page, /api\.clients\.deliverables\.publish/);
   assert.match(page, /api\.clients\.deliverables\.changeRequests/);
