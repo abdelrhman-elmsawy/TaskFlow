@@ -374,6 +374,7 @@ test("internal deliverables page is wired to create, upload, publish and manage 
   assert.doesNotThrow(() => new vm.Script(page));
   assert.match(page, /api\.clients\.deliverables\.list/);
   assert.match(page, /api\.clients\.deliverables\.create/);
+  assert.match(page, /api\.clients\.deliverables\.update/);
   assert.match(page, /api\.clients\.deliverables\.uploadVersion/);
   assert.match(page, /api\.clients\.deliverables\.submit/);
   assert.match(page, /api\.clients\.deliverables\.publish/);
