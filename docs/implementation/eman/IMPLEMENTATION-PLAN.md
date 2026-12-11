@@ -23,6 +23,14 @@ Before implementing dependent features, verify and integrate the team-approved s
 
 Do not replace shared foundation files or create another DbContext/Identity store. Any migration must be coordinated with the project lead and validated against the shared SQL Server schema.
 
+## Verified database migration readiness gate (2026-12-11)
+
+A fresh recursive inspection of the current `main` tree confirms that **no EF Core migration files or model snapshot are present anywhere in the repository**. In particular, `TaskFlow.Api/Data` currently contains only the configurations, constraint-error helper and `TaskFlowDbContext.cs`; it has no `Migrations` directory. The older scaffold inventory documents migration filenames, but those files are not present in the current Git tree and must not be treated as an applied or available baseline.
+
+The current `Program.cs` registers `UseSqlServer(connectionString)` but does not call `Database.Migrate()` or `MigrateAsync()`. The test project references EF Core InMemory and the latest verified CI run executes the API build plus 97 module tests; it does not provision SQL Server or apply migrations. Therefore CI green is **not** SQL Server schema/runtime verification.
+
+**Gate:** do not hand-author an initial Identity migration or add a Clients-only migration until the project lead/Mostafa confirms the canonical Identity schema, migration ownership, and shared database baseline. Once approved, generate migrations with EF tooling from the actual current model, inspect the generated SQL, apply to a disposable SQL Server database, and verify constraints/indexes and rollback before marking this gate complete.
+
 ## Ordered execution stages
 
 | Stage | Priority | Scope | Exit criteria |
