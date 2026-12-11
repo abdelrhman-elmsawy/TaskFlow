@@ -141,6 +141,39 @@ public sealed class ClientInvitationServiceTests
         finally { await db.DisposeAsync(); }
     }
 
+
+    [Fact]
+    public async Task ArchivedClient_InvalidatesPendingInvitationForDetailsAcceptAndDecline()
+    {
+        var (db, workspaceId, ownerId, clientId) = await SeedAsync();
+        try
+        {
+            var email = new RecordingEmailService();
+            var ownerService = new ClientInvitationService(db, new TestCurrentUser(ownerId, workspaceId), email, Configuration());
+            await ownerService.CreateAsync(workspaceId, clientId, "client@example.com", CancellationToken.None);
+            var token = Uri.UnescapeDataString(email.InvitationUrl!.Split("token=")[1]);
+
+            var client = await db.Clients.SingleAsync(x => x.Id == clientId);
+            client.Status = "archived";
+            await db.SaveChangesAsync();
+
+            var userId = Guid.NewGuid();
+            db.Users.Add(new ApplicationUser
+            {
+                Id = userId, UserName = "client@example.com", NormalizedUserName = "CLIENT@EXAMPLE.COM",
+                Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM", EmailConfirmed = true
+            });
+            await db.SaveChangesAsync();
+
+            var recipientService = new ClientInvitationService(db, new TestCurrentUser(userId, null), email, Configuration());
+            Assert.Null(await recipientService.GetPendingAsync(token, CancellationToken.None));
+            Assert.False(await recipientService.AcceptAsync(token, CancellationToken.None));
+            Assert.False(await recipientService.DeclineAsync(token, CancellationToken.None));
+            Assert.Empty(await db.ClientUsers.ToListAsync());
+        }
+        finally { await db.DisposeAsync(); }
+    }
+
     [Fact]
     public async Task Accept_RejectsUserWithDifferentOrUnverifiedEmail()
     {
