@@ -8,7 +8,7 @@
 ## Current repository and implementation finding
 The repository contains the ASP.NET Core API, EF Core/SQL Server foundation, Workspace/Project entities and services, Eman's client/deliverable/portal backend modules, and automated tests. The latest code CI run on main (#107) passed the Release build, 141 backend tests, and 18 frontend API-adapter tests.
 
-Important remaining gaps are now integration and production-readiness gaps rather than missing core modules: client invitation acceptance requires an existing verified Identity account; SMTP and invitation URL settings must be supplied at deployment; frontend pages do not yet call all new endpoints; client-facing milestones require Ahd's approved projection; and the repository still has no EF migration files or model snapshot. Do not treat successful model tests as proof of a live SQL Server deployment.
+Important remaining gaps are now shared Identity/session integration, remaining internal Deliverables and Change Request screens, production configuration, authorization hardening, milestones, and database deployment. Invitation creation/acceptance and the Client Portal dashboard are wired to real API routes, but they require the deployment API base URL plus the shared TaskFlowIdentity/TaskFlowWorkspace providers. Invitation acceptance still requires an existing verified Identity account. Client-facing milestones require Ahd's approved projection, and the repository still has no EF migration files or model snapshot. Do not treat successful model tests as proof of a live SQL Server deployment.
 
 The original Clients/Contacts/Activity controllers still use the authenticated workspace claim guard and need to be upgraded to the new authoritative WorkspaceMember/ProjectMember checks. New Workspace/Project, invitations, access-grant, Deliverables and Client Portal services perform database-backed membership/resource checks. Do not treat the older claim-only Clients guard as production-complete.
 
@@ -53,33 +53,33 @@ Internal project Owner/Admin/Member users can list and transition open change re
 
 ## Verified 16-screen API coverage map (2026-12-11)
 
-The backend endpoint coverage below was checked against the current controllers/services. "Backend ready" means a real route and service exist; it does not mean the existing frontend page is already wired to that route or that the deployment has Identity/SMTP/SQL migrations configured.
+The backend endpoint coverage below was checked against the current controllers/services. "UI wired" means the existing page calls the real API adapter; end-to-end operation still requires the deployment API base URL and the shared Identity/Workspace providers.
 
 | # | Screen | Backend/API evidence | State | Remaining gate |
 |---:|---|---|---|---|
-| 01 | Clients list | GET clients, archive/restore; existing frontend adapter | Connected | Replace claim-only workspace guard with membership authorization |
-| 02 | Add client | POST clients; existing frontend adapter | Connected | Same authorization upgrade |
+| 01 | Clients list | GET clients, archive/restore; existing API adapter | Connected | Replace claim-only workspace guard with membership authorization |
+| 02 | Add client | POST clients; existing API adapter | Connected | Same authorization upgrade |
 | 03 | Client details | GET client, contacts, paginated activity | Connected | Same authorization upgrade |
 | 04 | Edit client | GET/update/archive/restore | Connected | Same authorization upgrade |
-| 05 | Invite client | Create/revoke invitation, accept token, list/revoke ClientUser mapping | Backend ready | Frontend hookup; SMTP config; existing verified Identity account required |
-| 06 | Client portal dashboard | GET client portal projects and activity | Backend ready | Frontend hookup and deployed Identity login |
-| 07 | Client project overview | GET granted project summary | Backend ready | Frontend hookup |
+| 05 | Invite client | Create/revoke invitation, accept/decline token, list/revoke ClientUser mapping; select/revoke project grants | UI wired | Configure SMTP/API base URL and real Identity/Workspace providers |
+| 06 | Client portal dashboard | List linked clients, projects, deliverables, versions, activity and review | UI wired | Configure API base URL and TaskFlowIdentity access-token provider |
+| 07 | Client project overview | GET granted project summary | UI wired through project list | Add richer project detail and milestone projection |
 | 08 | Client milestones | No approved client-facing milestone projection | Blocked | Ahd must expose an explicitly approved safe projection |
-| 09 | Deliverables list | Internal workspace list and client portal published list | Backend ready | Frontend hookup |
-| 10 | Deliverable details | Internal details and separate client-safe published detail | Backend ready | Frontend hookup |
-| 11 | Submit deliverable | Private file upload and submit endpoints | Backend ready | Frontend hookup; configure private storage; operational malware scanning remains recommended |
-| 12 | Deliverable versions | Version list, upload, internal download, client-published download | Backend ready | Frontend hookup and storage deployment config |
-| 13 | Deliverable review | Client approve/request-changes/reject endpoint | Backend ready | Frontend hookup and Identity acceptance test |
-| 14 | Change requests list | Internal list endpoint; client review creates change request | Partial | Client-side change-request listing UI/API projection still needed |
-| 15 | Change request details | Internal status endpoint resolves/rejects requests | Partial | Client-facing detail projection and frontend hookup still needed |
-| 16 | Client activity | Internal client activity and safe client portal activity feed | Backend ready | Frontend hookup |
+| 09 | Deliverables list | Internal workspace list and client portal published list | Portal UI wired | Internal workspace deliverables screen still needed |
+| 10 | Deliverable details | Internal details and separate client-safe published detail | Portal UI wired | Internal details screen still needed |
+| 11 | Submit deliverable | Private file upload and submit endpoints | Backend ready | Internal upload UI and file-storage deployment config |
+| 12 | Deliverable versions | Version list, upload, internal download, client-published download | Portal download wired | Internal version-management UI and storage deployment config |
+| 13 | Deliverable review | Client approve/request-changes/reject endpoint | Portal UI wired | Configure Identity provider and run browser acceptance |
+| 14 | Change requests list | Internal list endpoint; client review creates change request | Partial | Client-side change-request listing and dedicated UI still needed |
+| 15 | Change request details | Internal status endpoint resolves/rejects requests | Partial | Client-facing detail projection and dedicated UI still needed |
+| 16 | Client activity | Internal client activity and safe client portal activity feed | Portal UI wired | Configure Identity provider and run browser acceptance |
 
 ### Integration findings from the actual adapter
 
-- The adapter intentionally rejects calls until a real in-memory access-token provider and active-workspace provider are configured. It does not contain a fake login or token fallback.
+- The API adapter intentionally rejects authenticated calls until the real in-memory access-token provider and active-workspace provider are configured. The invitation and Client Portal pages expect TaskFlowIdentity.getAccessToken(); internal workspace pages additionally expect TaskFlowWorkspace.getActiveWorkspaceId(). Neither provider is implemented in this Eman slice, and there is no fake login or token fallback.
 - The Clients pages currently use the real API adapter; the invitation page is explicitly informational and does not create or send invitations.
 - The current detail page exposes internal client notes only in the internal Clients workspace UI. These notes must never be reused in Client Portal projections.
-- Project-picker UI helpers remain presentation-only until connected to the Workspace/Project APIs and ClientProjectAccess grant routes.
+- The invitation page now loads the actual Workspace project list and applies/revokes ClientProjectAccess through the server APIs; project access is checked again on every Client Portal request.
 - Existing routes compare the authenticated workspace claim with the route workspace. They still require authoritative membership/permission integration before production authorization is considered complete.
 
 ## Ordered execution stages
@@ -155,10 +155,12 @@ These are planning paths only; align them with the actual project structure befo
 - [x] Change requests can be listed and resolved/rejected by authorized internal workspace/project members.
 - [x] Client Portal activity feed filters to safe deliverable events for currently active client-user mappings and active project grants.
 - [x] CI #107 on commit c73d941 passed Release build, 141 backend tests and 18 frontend API-adapter tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48685353560).
-- [ ] Connect all new invitation, Deliverables, review, change-request and Client Portal endpoints to the existing frontend screens.
+- [x] Connect client invitation creation/acceptance/decline and project-grant selection to the real API adapter.
 - [ ] Replace claim-only workspace guards in the original Clients/Contacts/Activity controllers with authoritative membership checks.
-- [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account.
-- [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl) and private file storage root; define retention/backup and malware-scanning operations.
+- [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account and the shared token provider.
+- [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl), API base URL meta values, TaskFlowIdentity.getAccessToken, TaskFlowWorkspace.getActiveWorkspaceId, and private file storage root; define retention/backup and malware-scanning operations.
 - [ ] Implement client-visible milestones only after Ahd approves the projection; do not expose internal tasks or notes.
 - [ ] Add EF Core migrations only after the project lead/Mostafa confirms the canonical Identity baseline and migration ownership; apply to disposable SQL Server and verify rollback.
+- [ ] Build internal Deliverables/Change Request management screens and client-facing Change Request list/details screens; add client-visible milestones only after Ahd approval.
+- [ ] Replace claim-only workspace guards in the original Clients/Contacts/Activity controllers with authoritative membership authorization.
 - [ ] Run live SQL Server integration tests, cross-tenant security tests and end-to-end frontend acceptance for all 16 screens.
