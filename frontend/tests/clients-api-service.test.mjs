@@ -349,3 +349,18 @@ test("workspace invitation and project grant operations use the workspace-scoped
   assert.equal(calls[2].url, `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client-one/projects/project-one/access`);
   assert.equal(calls[2].options.method, "DELETE");
 });
+
+
+test("invitation acceptance page validates the server token and uses authenticated accept or decline", async () => {
+  const page = await readFile(new URL("../js/pages/auth/client-invitation.js", import.meta.url), "utf8");
+  const html = await readFile(new URL("../pages/auth/accept-client-invitation.html", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(page));
+  assert.match(page, /api\.clients\.invitations\.get/);
+  assert.match(page, /api\.clients\.invitations\.accept/);
+  assert.match(page, /api\.clients\.invitations\.decline/);
+  assert.match(page, /TaskFlowIdentity/);
+  assert.doesNotMatch(page, /mock-invitation-service|Globiq|demo/i);
+  assert.match(html, /services\/api\/clients-service\.js/);
+  assert.match(html, /taskflow-api-base-url/);
+  assert.doesNotMatch(html, /Globiq Project|Trade Document Agent|Globiq Team/);
+});
