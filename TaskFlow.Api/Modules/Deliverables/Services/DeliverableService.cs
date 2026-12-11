@@ -5,6 +5,7 @@ using TaskFlow.Api.Common.Files;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Deliverables.DTOs;
+using TaskFlow.Api.Modules.Clients.Entities;
 using TaskFlow.Api.Modules.Deliverables.Entities;
 
 namespace TaskFlow.Api.Modules.Deliverables.Services;
