@@ -39,7 +39,7 @@ public sealed class ClientPortalService(
             from request in db.ChangeRequests.AsNoTracking()
             join version in db.DeliverableVersions.AsNoTracking()
                 on request.DeliverableVersionId equals version.Id
-            where version.DeliverableId == deliverableId
+            where version.DeliverableId == deliverableId && version.PublishedAtUtc != null
             orderby request.CreatedAtUtc descending
             select new ClientPortalChangeRequestResponse(
                 request.Id, request.DeliverableVersionId, request.Description,
