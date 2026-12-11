@@ -8,6 +8,7 @@
   const title = alertBox.querySelector("[data-alert-title]");
   const message = alertBox.querySelector("[data-alert-message]");
   const actions = document.getElementById("invite-actions");
+  const stateActions = document.getElementById("invite-state-actions");
   const acceptButton = document.getElementById("invite-accept");
   const declineButton = document.getElementById("invite-decline");
 
@@ -27,6 +28,15 @@
   function setBusy(busy) {
     acceptButton.disabled = busy;
     declineButton.disabled = busy;
+  }
+
+  function showSignInLink() {
+    stateActions.replaceChildren();
+    const link = document.createElement("a");
+    link.className = "tf-button tf-button--primary";
+    link.href = "login.html?returnUrl=" + encodeURIComponent(window.location.pathname + window.location.search);
+    link.textContent = "Go to Sign In";
+    stateActions.append(link);
   }
 
   async function init() {
@@ -76,6 +86,7 @@
           error.status === 401
             ? "Sign in with the verified email address that received this invitation, then return to this link."
             : (error.message || "Please retry or ask the sender for a new invitation."));
+        if (error.status === 401) showSignInLink();
       }
     });
 
@@ -91,6 +102,7 @@
           error.status === 401
             ? "Sign in with the verified email address that received this invitation, then return to this link."
             : (error.message || "Please retry."));
+        if (error.status === 401) showSignInLink();
       }
     });
   }

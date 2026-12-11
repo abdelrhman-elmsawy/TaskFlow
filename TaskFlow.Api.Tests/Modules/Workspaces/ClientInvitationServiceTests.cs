@@ -111,6 +111,37 @@ public sealed class ClientInvitationServiceTests
     }
 
     [Fact]
+    public async Task InvitationDetailsArePublicButDeclineRequiresMatchingVerifiedIdentity()
+    {
+        var (db, workspaceId, ownerId, clientId) = await SeedAsync();
+        try
+        {
+            var email = new RecordingEmailService();
+            var ownerService = new ClientInvitationService(db, new TestCurrentUser(ownerId, workspaceId), email, Configuration());
+            await ownerService.CreateAsync(workspaceId, clientId, "client@example.com", CancellationToken.None);
+            var token = Uri.UnescapeDataString(email.InvitationUrl!.Split("token=")[1]);
+
+            var details = await ownerService.GetPendingAsync(token, CancellationToken.None);
+            Assert.NotNull(details);
+            Assert.Equal("Acme", details!.ClientName);
+            Assert.Equal("client@example.com", details.Email);
+
+            var userId = Guid.NewGuid();
+            db.Users.Add(new ApplicationUser
+            {
+                Id = userId, UserName = "client@example.com", NormalizedUserName = "CLIENT@EXAMPLE.COM",
+                Email = "client@example.com", NormalizedEmail = "CLIENT@EXAMPLE.COM", EmailConfirmed = true
+            });
+            await db.SaveChangesAsync();
+            var recipientService = new ClientInvitationService(db, new TestCurrentUser(userId, null), email, Configuration());
+            Assert.True(await recipientService.DeclineAsync(token, CancellationToken.None));
+            Assert.Null(await recipientService.GetPendingAsync(token, CancellationToken.None));
+            Assert.Empty(await db.ClientUsers.ToListAsync());
+        }
+        finally { await db.DisposeAsync(); }
+    }
+
+    [Fact]
     public async Task Accept_RejectsUserWithDifferentOrUnverifiedEmail()
     {
         var (db, workspaceId, ownerId, clientId) = await SeedAsync();

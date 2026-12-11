@@ -4,12 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <meta name="taskflow-api-base-url" content="">
   <title>Client Portal — TaskFlow</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/foundation/tokens.css">
   <link rel="stylesheet" href="../../css/foundation/base.css">
   <link rel="stylesheet" href="../../css/components/core.css">
   <link rel="stylesheet" href="../../css/pages/auth.css">
+  <style>
+    .portal-content { width: min(100%, 980px); margin: 32px auto; }
+    .portal-section, .portal-card, .portal-deliverable { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 14px; padding: 20px; margin: 14px 0; }
+    .portal-client-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 14px; }
+    .portal-card h3, .portal-deliverable h4 { margin: 0 0 8px; }
+    .portal-activity, .portal-versions { list-style: none; padding: 0; display: grid; gap: 10px; }
+    .portal-activity__item { display: flex; justify-content: space-between; gap: 16px; }
+    .portal-activity__item time, .muted { color: var(--text-muted, #64748b); }
+    .portal-status { display: inline-block; margin: 8px 0; text-transform: capitalize; }
+    .portal-review-comment { display: block; width: 100%; margin: 12px 0; }
+    .portal-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .error { color: #b42318; }
+    @media (max-width: 640px) { .portal-activity__item { display: grid; } }
+  </style>
 </head>
 <body>
   <main class="app-stub" aria-labelledby="portal-title">
@@ -18,12 +33,12 @@
       <span>TaskFlow</span>
     </a>
     <h1 id="portal-title" style="margin-top:32px;font-size:30px">Client Portal</h1>
-    <section class="panel-box" role="status" aria-live="polite">
-      <h2>Client access is not available yet</h2>
-      <p>The real client sign-in, invitation validation, and project-access authorization services have not been connected. This portal will not display sample identities, projects, deliverables, or activity.</p>
-      <p>No demo session is active. No client data has been loaded.</p>
-    </section>
+    <div id="portalContent" class="portal-content" aria-live="polite">
+      <section class="panel-box"><p>Loading your client access…</p></section>
+    </div>
     <a class="btn btn-outline btn-lg" href="../../pages/auth/login.html">Go to Sign In</a>
   </main>
+  <script src="../../js/services/api/clients-service.js"></script>
+  <script src="../../js/pages/client-portal.js"></script>
 </body>
 </html>

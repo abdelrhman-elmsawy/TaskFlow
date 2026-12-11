@@ -164,11 +164,16 @@ test("client invitation page submits a real invitation through the API adapter",
   assert.doesNotMatch(html, /services\/mock\/clients-service\.js|invite-client\.js/);
 });
 
-test("client portal does not claim a demo session or load mock identity", async () => {
+test("client portal is connected to real client APIs and does not load mock identity", async () => {
   const html = await readFile(new URL("../pages/client-portal/index.html", import.meta.url), "utf8");
-  assert.match(html, /Client access is not available yet/);
-  assert.match(html, /No demo session is active/);
-  assert.doesNotMatch(html, /home\.js|mock-auth-service|Demo session active|data-s="(name|email|type|workspace)"/);
+  const page = await readFile(new URL("../js/pages/client-portal.js", import.meta.url), "utf8");
+  assert.match(html, /services\/api\/clients-service\.js/);
+  assert.match(html, /js\/pages\/client-portal\.js/);
+  assert.match(html, /taskflow-api-base-url/);
+  assert.match(page, /api\.clientPortal\.clients\.list/);
+  assert.match(page, /api\.clientPortal\.projects\.list/);
+  assert.match(page, /api\.clientPortal\.deliverables\.list/);
+  assert.doesNotMatch(html + page, /mock-auth-service|Demo session active|sample client/i);
 });
 
 test("client list cancels stale requests and keeps pagination controls bounded", async () => {
@@ -288,29 +293,37 @@ test("global client portal and invitation acceptance calls work without a worksp
       status: url.endsWith("/accept") || url.endsWith("/decline") ? 204 : 200,
       ok: true,
       headers: { get: () => "application/json" },
-      json: async () => ({ projects: [], clientName: "Acme" })
+      json: async () => url.endsWith("/client-invitations/opaque-token")
+        ? ({ clientName: "Acme", email: "client@example.test" })
+        : url.endsWith("/client-portal/clients")
+          ? ([{ clientId: "client-one", clientName: "Acme" }])
+          : ([])
     };
   });
   api.configure({ baseUrl: "https://api.example.test", getAccessToken: () => "client-token" });
 
   const details = await api.clients.invitations.get("opaque-token");
+  const linkedClients = await api.clientPortal.clients.list();
   const accepted = await api.clients.invitations.accept("opaque-token");
   const declined = await api.clients.invitations.decline("opaque-token");
   const projects = await api.clientPortal.projects.list("client/one");
   await api.clientPortal.activity("client/one", { page: 2, pageSize: 5 });
 
   assert.equal(details.clientName, "Acme");
+  assert.deepEqual(linkedClients, [{ clientId: "client-one", clientName: "Acme" }]);
   assert.equal(accepted, null);
   assert.equal(declined, null);
-  assert.deepEqual(projects, { projects: [], clientName: "Acme" });
+  assert.deepEqual(projects, []);
   assert.equal(calls[0].url, "https://api.example.test/api/v1/client-invitations/opaque-token");
   assert.equal(calls[0].options.headers.Authorization, undefined);
-  assert.equal(calls[1].url, "https://api.example.test/api/v1/client-invitations/accept");
-  assert.deepEqual(JSON.parse(calls[1].options.body), { token: "opaque-token" });
-  assert.equal(calls[2].url, "https://api.example.test/api/v1/client-invitations/decline");
-  assert.equal(calls[3].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/projects");
-  assert.equal(calls[4].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/activity?page=2&pageSize=5");
-  for (const call of calls.slice(1)) assert.equal(call.options.headers.Authorization, "Bearer client-token");
+  assert.equal(calls[1].url, "https://api.example.test/api/v1/client-portal/clients");
+  assert.equal(calls[1].options.headers.Authorization, "Bearer client-token");
+  assert.equal(calls[2].url, "https://api.example.test/api/v1/client-invitations/accept");
+  assert.deepEqual(JSON.parse(calls[2].options.body), { token: "opaque-token" });
+  assert.equal(calls[3].url, "https://api.example.test/api/v1/client-invitations/decline");
+  assert.equal(calls[4].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/projects");
+  assert.equal(calls[5].url, "https://api.example.test/api/v1/client-portal/clients/client%2Fone/activity?page=2&pageSize=5");
+  for (const call of calls.slice(2)) assert.equal(call.options.headers.Authorization, "Bearer client-token");
 });
 
 test("workspace invitation and project grant operations use the workspace-scoped routes", async () => {

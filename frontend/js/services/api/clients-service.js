@@ -233,6 +233,11 @@
   };
 
   const clientPortal = {
+    clients: {
+      list({ signal } = {}) {
+        return requestGlobal("/client-portal/clients", { signal });
+      }
+    },
     projects: {
       list(clientId, { signal } = {}) {
         return requestGlobal("/client-portal/clients/" + encodeURIComponent(clientId) + "/projects", { signal });

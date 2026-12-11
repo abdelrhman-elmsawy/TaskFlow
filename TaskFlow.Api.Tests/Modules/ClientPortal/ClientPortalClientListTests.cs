@@ -23,18 +23,26 @@ public sealed class ClientPortalClientListTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         var userId = Guid.NewGuid();
         var ownerId = Guid.NewGuid();
+        var workspace = new TaskFlow.Api.Modules.Workspaces.Entities.Workspace
+        {
+            Name = "Team", Slug = Guid.NewGuid().ToString("N"), OwnerUserId = ownerId,
+            CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        };
         var activeClient = new TaskFlow.Api.Modules.Clients.Entities.Client
         {
             CreatedByUserId = ownerId, Name = "Active", Company = "Active Co",
             Email = "active@example.com", NormalizedEmail = "ACTIVE@EXAMPLE.COM",
             Relationship = "corporate", Status = "active", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
         };
+        activeClient.WorkspaceId = workspace.Id;
         var archivedClient = new TaskFlow.Api.Modules.Clients.Entities.Client
         {
             CreatedByUserId = ownerId, Name = "Archived", Company = "Archived Co",
             Email = "archived@example.com", NormalizedEmail = "ARCHIVED@EXAMPLE.COM",
             Relationship = "corporate", Status = "archived", CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
         };
+        archivedClient.WorkspaceId = workspace.Id;
+        db.Workspaces.Add(workspace);
         db.Clients.AddRange(activeClient, archivedClient);
         db.ClientUsers.AddRange(
             new TaskFlow.Api.Modules.Clients.Entities.ClientUser
