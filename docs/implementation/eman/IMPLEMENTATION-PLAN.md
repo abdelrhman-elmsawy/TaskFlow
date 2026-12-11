@@ -63,7 +63,7 @@ The backend endpoint coverage below was checked against the current controllers/
 | 04 | Edit client | GET/update/archive/restore | Connected | Shared session provider and role-specific permission review |
 | 05 | Invite client | Create/revoke invitation, accept/decline token, list/revoke ClientUser mapping; select/revoke project grants | UI wired | Configure SMTP/API base URL and real Identity/Workspace providers |
 | 06 | Client portal dashboard | List linked clients, projects, deliverables, versions, activity and review | UI wired | Configure API base URL and TaskFlowIdentity access-token provider |
-| 07 | Client project overview | GET granted project summary | UI wired through project list | Add richer project detail and milestone projection |
+| 07 | Client project overview | GET granted project summary | UI wired with safe project details and published-deliverable count | Add milestone projection |
 | 08 | Client milestones | No approved client-facing milestone projection | Blocked | Ahd must expose an explicitly approved safe projection |
 | 09 | Deliverables list | Internal workspace list and client portal published list | Portal UI wired | Internal workspace deliverables screen still needed |
 | 10 | Deliverable details | Internal details and separate client-safe published detail | Portal UI wired | Internal details screen still needed |
@@ -156,7 +156,9 @@ These are planning paths only; align them with the actual project structure befo
 - [x] Client Portal activity feed filters to safe deliverable events for currently active client-user mappings and active project grants.
 - [x] CI #118 on commit 5fd9a63 passed Release build, 146 backend tests and 21 frontend API/UI contract tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48688542902).
 - [x] Connect client invitation creation/acceptance/decline and project-grant selection to the real API adapter.
-- [x] Connect the Client Portal dashboard to linked-client/project lists, published deliverables, version downloads, client reviews and safe activity feed.
+- [x] Connect the Client Portal dashboard to linked-client/project lists, safe project details, published deliverables, version downloads, client reviews, change-request history and safe activity feed.
+- [x] Align deliverable file picker with the backend extension/MIME allow-list, show uploads only in allowed lifecycle states, enforce the 50 MB limit client-side, and defer object-URL revocation until downloads start.
+- [x] Filter client-visible change-request history to requests attached to published versions only.
 - [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account and the shared token provider.
 - [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl), API base URL meta values, TaskFlowIdentity.getAccessToken, TaskFlowWorkspace.getActiveWorkspaceId, and private file storage root; define retention/backup and malware-scanning operations.
 - [ ] Add EF Core migrations only after the project lead/Mostafa confirms the canonical Identity baseline and migration ownership; apply to disposable SQL Server and verify rollback.
