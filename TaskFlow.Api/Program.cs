@@ -7,6 +7,7 @@ using TaskFlow.Api.Common.Files;
 using TaskFlow.Api.Infrastructure.Files;
 using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Clients.Services;
+using TaskFlow.Api.Modules.Deliverables.Services;
 using TaskFlow.Api.Modules.Projects.Services;
 using TaskFlow.Api.Modules.Workspaces.Services;
 
@@ -28,6 +29,7 @@ builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IClientContactService, ClientContactService>();
 builder.Services.AddScoped<IClientActivityService, ClientActivityService>();
 builder.Services.AddScoped<IClientProjectAccessService, ClientProjectAccessService>();
+builder.Services.AddScoped<IDeliverableService, DeliverableService>();
 builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
 builder.Services.AddScoped<IWorkspaceMemberService, WorkspaceMemberService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
