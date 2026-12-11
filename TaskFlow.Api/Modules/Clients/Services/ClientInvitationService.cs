@@ -81,7 +81,13 @@ public sealed class ClientInvitationService(
         {
             await email.SendClientInvitationAsync(invitation.Email, client.Name, invitationUrl, expiresAt, cancellationToken);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+            invitation.RevokedAtUtc = DateTime.UtcNow;
+            await db.SaveChangesAsync(CancellationToken.None);
+            throw;
+        }
+        catch (Exception ex)
         {
             invitation.RevokedAtUtc = DateTime.UtcNow;
             await db.SaveChangesAsync(CancellationToken.None);
