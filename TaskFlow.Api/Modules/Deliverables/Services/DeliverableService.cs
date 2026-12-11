@@ -130,26 +130,31 @@ public sealed class DeliverableService(
         ValidateFileSignature(content, extension);
 
         var stored = await storage.SaveAsync(content, MaxUploadBytes, cancellationToken);
-        var nextVersion = (await db.DeliverableVersions
-            .Where(x => x.DeliverableId == entity.Id)
-            .Select(x => (int?)x.VersionNumber).MaxAsync(cancellationToken) ?? 0) + 1;
-        var version = new DeliverableVersion
+        try
         {
-            DeliverableId = entity.Id, VersionNumber = nextVersion, StorageKey = stored.StorageKey,
-            OriginalFileName = safeName, ContentType = expectedType, SizeBytes = stored.SizeBytes,
-            Sha256 = stored.Sha256, UploadedByUserId = userId, CreatedAtUtc = DateTime.UtcNow
-        };
-        db.DeliverableVersions.Add(version);
-        entity.Status = "draft";
-        entity.PublishedAtUtc = null;
-        entity.UpdatedAtUtc = DateTime.UtcNow;
-        try { await db.SaveChangesAsync(cancellationToken); }
+            var currentMax = await db.DeliverableVersions
+                .Where(x => x.DeliverableId == entity.Id)
+                .Select(x => (int?)x.VersionNumber).MaxAsync(cancellationToken) ?? 0;
+            if (currentMax == int.MaxValue)
+                throw new InvalidOperationException("The deliverable version sequence is exhausted.");
+            var version = new DeliverableVersion
+            {
+                DeliverableId = entity.Id, VersionNumber = currentMax + 1, StorageKey = stored.StorageKey,
+                OriginalFileName = safeName, ContentType = expectedType, SizeBytes = stored.SizeBytes,
+                Sha256 = stored.Sha256, UploadedByUserId = userId, CreatedAtUtc = DateTime.UtcNow
+            };
+            db.DeliverableVersions.Add(version);
+            entity.Status = "draft";
+            entity.PublishedAtUtc = null;
+            entity.UpdatedAtUtc = DateTime.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return ToVersionResponse(version);
+        }
         catch
         {
             await storage.DeleteAsync(stored.StorageKey, CancellationToken.None);
             throw;
         }
-        return ToVersionResponse(version);
     }
 
     public async Task<IReadOnlyList<DeliverableVersionResponse>?> ListVersionsAsync(
