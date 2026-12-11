@@ -23,9 +23,36 @@ public sealed class ProjectsController(IProjectService projects) : ControllerBas
         try
         {
             var result = await projects.CreateAsync(workspaceId, request, cancellationToken);
-            return result is null ? Forbid() : CreatedAtAction(nameof(List), new { workspaceId }, result);
+            return result is null ? Forbid() : StatusCode(StatusCodes.Status201Created, result);
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    [HttpPut("{projectId:guid}")]
+    public async Task<IActionResult> Update(Guid workspaceId, Guid projectId,
+        UpdateProjectRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await projects.UpdateAsync(workspaceId, projectId, request, cancellationToken);
+            return result is null ? NotFound() : Ok(result);
+        }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    [HttpPost("{projectId:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid workspaceId, Guid projectId, CancellationToken cancellationToken)
+    {
+        try { return await projects.SetArchivedAsync(workspaceId, projectId, true, cancellationToken) ? NoContent() : NotFound(); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
+    [HttpPost("{projectId:guid}/restore")]
+    public async Task<IActionResult> Restore(Guid workspaceId, Guid projectId, CancellationToken cancellationToken)
+    {
+        try { return await projects.SetArchivedAsync(workspaceId, projectId, false, cancellationToken) ? NoContent() : NotFound(); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
     }
 }
