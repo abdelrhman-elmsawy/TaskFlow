@@ -6,7 +6,7 @@
 **Status:** Substantial backend implementation is now present on main: Clients/Contacts/Activity, Workspace/Project membership foundations, client invitations and mappings, explicit ClientProjectAccess, Deliverables/version upload and private storage, client review/change requests, and isolated Client Portal read models. Remaining work includes final shared Identity registration/login and session integration, frontend hookup, milestone projection, deployment configuration, migrations, and live SQL Server/end-to-end verification.
 
 ## Current repository and implementation finding
-The repository contains the ASP.NET Core API, EF Core/SQL Server foundation, Workspace/Project entities and services, Eman's client/deliverable/portal backend modules, and automated tests. The latest code CI run on main (#107) passed the Release build, 141 backend tests, and 18 frontend API-adapter tests.
+The repository contains the ASP.NET Core API, EF Core/SQL Server foundation, Workspace/Project entities and services, Eman's client/deliverable/portal backend modules, and automated tests. The latest code CI run on main (#117) passed the Release build, 143 backend tests, and 21 frontend API/UI contract tests.
 
 Important remaining gaps are now shared Identity/session integration, remaining internal Deliverables and Change Request screens, production configuration, authorization hardening, milestones, and database deployment. Invitation creation/acceptance and the Client Portal dashboard are wired to real API routes, but they require the deployment API base URL plus the shared TaskFlowIdentity/TaskFlowWorkspace providers. Invitation acceptance still requires an existing verified Identity account. Client-facing milestones require Ahd's approved projection, and the repository still has no EF migration files or model snapshot. Do not treat successful model tests as proof of a live SQL Server deployment.
 
@@ -154,13 +154,13 @@ These are planning paths only; align them with the actual project structure befo
 - [x] Client reviews support approval, requested changes and rejection with idempotency keys and SQL Server rowversion concurrency.
 - [x] Change requests can be listed and resolved/rejected by authorized internal workspace/project members.
 - [x] Client Portal activity feed filters to safe deliverable events for currently active client-user mappings and active project grants.
-- [x] CI #107 on commit c73d941 passed Release build, 141 backend tests and 18 frontend API-adapter tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48685353560).
+- [x] CI #117 on commit 7f5a1b0 passed Release build, 143 backend tests and 21 frontend API/UI contract tests (https://github.com/abdelrhman-elmsawy/TaskFlow/actions/runs/48687843783).
 - [x] Connect client invitation creation/acceptance/decline and project-grant selection to the real API adapter.
-- [ ] Replace claim-only workspace guards in the original Clients/Contacts/Activity controllers with authoritative membership checks.
+- [x] Connect the Client Portal dashboard to linked-client/project lists, published deliverables, version downloads, client reviews and safe activity feed.
 - [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account and the shared token provider.
 - [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl), API base URL meta values, TaskFlowIdentity.getAccessToken, TaskFlowWorkspace.getActiveWorkspaceId, and private file storage root; define retention/backup and malware-scanning operations.
 - [ ] Implement client-visible milestones only after Ahd approves the projection; do not expose internal tasks or notes.
 - [ ] Add EF Core migrations only after the project lead/Mostafa confirms the canonical Identity baseline and migration ownership; apply to disposable SQL Server and verify rollback.
-- [ ] Build internal Deliverables/Change Request management screens and client-facing Change Request list/details screens; add client-visible milestones only after Ahd approval.
+- [ ] Build internal Deliverables management screens and client-facing Change Request list/details screens; add client-visible milestones only after Ahd approval.
 - [ ] Replace claim-only workspace guards in the original Clients/Contacts/Activity controllers with authoritative membership authorization.
 - [ ] Run live SQL Server integration tests, cross-tenant security tests and end-to-end frontend acceptance for all 16 screens.
