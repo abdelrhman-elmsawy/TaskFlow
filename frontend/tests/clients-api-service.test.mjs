@@ -362,5 +362,6 @@ test("invitation acceptance page validates the server token and uses authenticat
   assert.doesNotMatch(page, /mock-invitation-service|Globiq|demo/i);
   assert.match(html, /services\/api\/clients-service\.js/);
   assert.match(html, /taskflow-api-base-url/);
+  assert.match(html, /name="referrer" content="no-referrer"/);
   assert.doesNotMatch(html, /Globiq Project|Trade Document Agent|Globiq Team/);
 });
