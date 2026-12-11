@@ -177,7 +177,9 @@ test("client portal is connected to real client APIs and does not load mock iden
   assert.match(html, /taskflow-api-base-url/);
   assert.match(page, /api\.clientPortal\.clients\.list/);
   assert.match(page, /api\.clientPortal\.projects\.list/);
+  assert.match(page, /api\.clientPortal\.projects\.get/);
   assert.match(page, /api\.clientPortal\.deliverables\.list/);
+  assert.match(page, /View project details/);
   assert.doesNotMatch(html + page, /mock-auth-service|Demo session active|sample client/i);
 });
 
