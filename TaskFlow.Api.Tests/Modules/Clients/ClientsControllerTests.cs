@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Data;
+using TaskFlow.Api.Modules.Workspaces.Entities;
 using TaskFlow.Api.Modules.Clients.Controllers;
 using TaskFlow.Api.Modules.Clients.DTOs;
 using TaskFlow.Api.Modules.Clients.Services;
@@ -8,6 +11,40 @@ namespace TaskFlow.Api.Tests.Modules.Clients;
 
 public sealed class ClientsControllerTests
 {
+    private static ClientsController CreateController(RecordingClientService service, TestCurrentUser user)
+    {
+        var db = new TaskFlowDbContext(new DbContextOptionsBuilder<TaskFlowDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        if (user.UserId is Guid userId && user.WorkspaceId is Guid workspaceId)
+        {
+            db.Workspaces.Add(new Workspace
+            {
+                Id = workspaceId, Name = "Team", Slug = Guid.NewGuid().ToString("N"),
+                OwnerUserId = userId, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+            });
+            db.WorkspaceMembers.Add(new WorkspaceMember
+            { WorkspaceId = workspaceId, UserId = userId, Role = "Owner" });
+            db.SaveChanges();
+        }
+        return new ClientsController(service, user, db);
+    }
+
+    [Fact]
+    public async Task List_RejectsCallerWhoHasWorkspaceClaimButNoMembership()
+    {
+        await using var db = new TaskFlowDbContext(new DbContextOptionsBuilder<TaskFlowDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var service = new RecordingClientService();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId), db);
+
+        var result = await controller.List(workspaceId, null);
+
+        Assert.IsType<ForbidResult>(result.Result);
+        Assert.Equal(0, service.ListCalls);
+    }
+
     private sealed class RecordingClientService : IClientService
     {
         public int ListCalls { get; private set; }
@@ -69,8 +106,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService { ReturnMissing = true };
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.Get(workspaceId, Guid.NewGuid(), CancellationToken.None);
 
@@ -83,8 +119,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService();
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.Create(workspaceId,
             new CreateClientRequest("Client", "Company", "client@example.com", null, null, null),
@@ -99,8 +134,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService { ThrowConflict = true };
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.Create(workspaceId,
             new CreateClientRequest("Client", "Company", "client@example.com", null, null, null),
@@ -115,8 +149,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService { ThrowConflict = true };
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.Update(workspaceId, Guid.NewGuid(),
             new UpdateClientRequest("Client", "Company", "client@example.com", null, null, null),
@@ -133,8 +166,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService { ArchivedResult = archived };
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.Archive(workspaceId, Guid.NewGuid(), CancellationToken.None);
 
@@ -149,8 +181,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService { ArchivedResult = restored };
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.Restore(workspaceId, Guid.NewGuid(), CancellationToken.None);
 
@@ -165,8 +196,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService();
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(includeUserId ? Guid.NewGuid() : null, workspaceId, authenticated));
+        var controller = CreateController(service, new TestCurrentUser(includeUserId ? Guid.NewGuid() : null, workspaceId, authenticated));
 
         var result = await controller.List(workspaceId, null);
 
@@ -178,8 +208,7 @@ public sealed class ClientsControllerTests
     public async Task List_ReturnsForbidWhenWorkspaceClaimDoesNotMatchRoute()
     {
         var service = new RecordingClientService();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), Guid.NewGuid()));
 
         var result = await controller.List(Guid.NewGuid(), null);
 
@@ -198,8 +227,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService();
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.List(workspaceId, search, status, page, pageSize);
 
@@ -213,8 +241,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService();
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.List(workspaceId, new string('x', 121), "all", 1, 10);
 
@@ -227,8 +254,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService();
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.List(workspaceId, "Acme", "active", 2, 25);
 
@@ -246,8 +272,7 @@ public sealed class ClientsControllerTests
     {
         var service = new RecordingClientService();
         var workspaceId = Guid.NewGuid();
-        var controller = new ClientsController(service,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+        var controller = CreateController(service, new TestCurrentUser(Guid.NewGuid(), workspaceId));
 
         var result = await controller.List(workspaceId, new string('a', 120), "all", 1, 100);
 

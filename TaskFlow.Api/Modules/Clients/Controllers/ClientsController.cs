@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TaskFlow.Api.Data;
 using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Clients.DTOs;
 using TaskFlow.Api.Modules.Clients.Services;
@@ -9,14 +11,15 @@ namespace TaskFlow.Api.Modules.Clients.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/workspaces/{workspaceId:guid}/clients")]
-public sealed class ClientsController(IClientService clients, ICurrentUserService currentUser) : ControllerBase
+public sealed class ClientsController(
+    IClientService clients, ICurrentUserService currentUser, TaskFlowDbContext db) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<ClientListResponse>> List(Guid workspaceId, [FromQuery] string? search,
         [FromQuery] string? status = "all", [FromQuery] int page = 1, [FromQuery] int pageSize = 10,
         CancellationToken cancellationToken = default)
     {
-        if (!CanAccessWorkspace(workspaceId)) return Forbid();
+        if (!await CanAccessWorkspaceAsync(workspaceId, cancellationToken)) return Forbid();
         if (status is not ("all" or "active" or "invited" or "archived"))
             return BadRequest(new { error = "Invalid client status." });
         if (page < 1 || pageSize is < 1 or > 100 || page > int.MaxValue / pageSize)
@@ -29,7 +32,7 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
     [HttpGet("{clientId:guid}")]
     public async Task<ActionResult<ClientResponse>> Get(Guid workspaceId, Guid clientId, CancellationToken cancellationToken)
     {
-        if (!CanAccessWorkspace(workspaceId)) return Forbid();
+        if (!await CanAccessWorkspaceAsync(workspaceId, cancellationToken)) return Forbid();
         var result = await clients.GetAsync(workspaceId, clientId, cancellationToken);
         return result is null ? NotFound() : Ok(result);
     }
@@ -37,7 +40,7 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
     [HttpPost]
     public async Task<ActionResult<ClientResponse>> Create(Guid workspaceId, CreateClientRequest request, CancellationToken cancellationToken)
     {
-        if (!CanAccessWorkspace(workspaceId)) return Forbid();
+        if (!await CanAccessWorkspaceAsync(workspaceId, cancellationToken)) return Forbid();
         try
         {
             var result = await clients.CreateAsync(workspaceId, request, cancellationToken);
@@ -50,7 +53,7 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
     [HttpPut("{clientId:guid}")]
     public async Task<ActionResult<ClientResponse>> Update(Guid workspaceId, Guid clientId, UpdateClientRequest request, CancellationToken cancellationToken)
     {
-        if (!CanAccessWorkspace(workspaceId)) return Forbid();
+        if (!await CanAccessWorkspaceAsync(workspaceId, cancellationToken)) return Forbid();
         try
         {
             var result = await clients.UpdateAsync(workspaceId, clientId, request, cancellationToken);
@@ -63,7 +66,7 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
     [HttpPost("{clientId:guid}/archive")]
     public async Task<IActionResult> Archive(Guid workspaceId, Guid clientId, CancellationToken cancellationToken)
     {
-        if (!CanAccessWorkspace(workspaceId)) return Forbid();
+        if (!await CanAccessWorkspaceAsync(workspaceId, cancellationToken)) return Forbid();
         try { return await clients.SetArchivedAsync(workspaceId, clientId, true, cancellationToken) ? NoContent() : NotFound(); }
         catch (UnauthorizedAccessException) { return Forbid(); }
     }
@@ -71,11 +74,19 @@ public sealed class ClientsController(IClientService clients, ICurrentUserServic
     [HttpPost("{clientId:guid}/restore")]
     public async Task<IActionResult> Restore(Guid workspaceId, Guid clientId, CancellationToken cancellationToken)
     {
-        if (!CanAccessWorkspace(workspaceId)) return Forbid();
+        if (!await CanAccessWorkspaceAsync(workspaceId, cancellationToken)) return Forbid();
         try { return await clients.SetArchivedAsync(workspaceId, clientId, false, cancellationToken) ? NoContent() : NotFound(); }
         catch (UnauthorizedAccessException) { return Forbid(); }
     }
 
-    private bool CanAccessWorkspace(Guid workspaceId) =>
-        currentUser.IsAuthenticated && currentUser.UserId.HasValue && currentUser.WorkspaceId == workspaceId;
+    private async Task<bool> CanAccessWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken)
+    {
+        if (!currentUser.IsAuthenticated || currentUser.UserId is not Guid userId ||
+            currentUser.WorkspaceId != workspaceId) return false;
+        return await (
+            from member in db.WorkspaceMembers.AsNoTracking()
+            join workspace in db.Workspaces.AsNoTracking() on member.WorkspaceId equals workspace.Id
+            where member.WorkspaceId == workspaceId && member.UserId == userId && !workspace.IsArchived
+            select member.Id).AnyAsync(cancellationToken);
+    }
 }

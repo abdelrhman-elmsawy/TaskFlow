@@ -15,8 +15,14 @@ public sealed class ClientActivityController(TaskFlowDbContext db, ICurrentUserS
     public async Task<IActionResult> List(Guid workspaceId, Guid clientId,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
     {
-        if (!currentUser.IsAuthenticated || currentUser.UserId is null) return Unauthorized();
+        if (!currentUser.IsAuthenticated || currentUser.UserId is not Guid userId) return Unauthorized();
         if (currentUser.WorkspaceId != workspaceId) return Forbid();
+        var isMember = await (
+            from member in db.WorkspaceMembers.AsNoTracking()
+            join workspace in db.Workspaces.AsNoTracking() on member.WorkspaceId equals workspace.Id
+            where member.WorkspaceId == workspaceId && member.UserId == userId && !workspace.IsArchived
+            select member.Id).AnyAsync(ct);
+        if (!isMember) return Forbid();
         if (page < 1 || pageSize is < 1 or > 100 || page > int.MaxValue / pageSize)
             return BadRequest(new { error = "Page must be positive, safely pageable, and pageSize must be between 1 and 100." });
 

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.Modules.Clients.Controllers;
 using TaskFlow.Api.Modules.Clients.Entities;
+using TaskFlow.Api.Modules.Workspaces.Entities;
 using Xunit;
 
 namespace TaskFlow.Api.Tests.Modules.Clients;
@@ -12,6 +13,18 @@ public sealed class ClientActivityControllerTests
     private static TaskFlowDbContext CreateDb() =>
         new(new DbContextOptionsBuilder<TaskFlowDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+
+    private static void AddWorkspaceMember(TaskFlowDbContext db, Guid workspaceId, Guid userId)
+    {
+        db.Workspaces.Add(new Workspace
+        {
+            Id = workspaceId, Name = "Team", Slug = Guid.NewGuid().ToString("N"),
+            OwnerUserId = userId, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow
+        });
+        db.WorkspaceMembers.Add(new WorkspaceMember
+        { WorkspaceId = workspaceId, UserId = userId, Role = "Owner" });
+        db.SaveChanges();
+    }
 
     private static Client NewClient(Guid workspaceId) => new()
     {
@@ -40,6 +53,19 @@ public sealed class ClientActivityControllerTests
     }
 
     [Fact]
+    public async Task List_ReturnsForbidWhenCallerHasWorkspaceClaimButIsNotAMember()
+    {
+        await using var db = CreateDb();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientActivityController(db,
+            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+
+        var result = await controller.List(workspaceId, Guid.NewGuid(), 1, 20, CancellationToken.None);
+
+        Assert.IsType<ForbidResult>(result);
+    }
+
+    [Fact]
     public async Task List_ReturnsNotFoundForClientOutsideAuthorizedWorkspace()
     {
         await using var db = CreateDb();
@@ -49,8 +75,10 @@ public sealed class ClientActivityControllerTests
         await db.SaveChangesAsync();
 
         var authorizedWorkspaceId = Guid.NewGuid();
+        var authorizedUserId = Guid.NewGuid();
+        AddWorkspaceMember(db, authorizedWorkspaceId, authorizedUserId);
         var controller = new ClientActivityController(db,
-            new TestCurrentUser(Guid.NewGuid(), authorizedWorkspaceId));
+            new TestCurrentUser(authorizedUserId, authorizedWorkspaceId));
         var result = await controller.List(authorizedWorkspaceId, client.Id, 1, 20, CancellationToken.None);
 
         Assert.IsType<NotFoundResult>(result);
@@ -71,8 +99,10 @@ public sealed class ClientActivityControllerTests
             Event(otherWorkspaceId, otherClient.Id, "ClientCreated"));
         await db.SaveChangesAsync();
 
+        var userId = Guid.NewGuid();
+        AddWorkspaceMember(db, workspaceId, userId);
         var controller = new ClientActivityController(db,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+            new TestCurrentUser(userId, workspaceId));
         var result = await controller.List(workspaceId, client.Id, 1, 20, CancellationToken.None);
 
         var ok = Assert.IsType<OkObjectResult>(result);
@@ -89,8 +119,10 @@ public sealed class ClientActivityControllerTests
     {
         await using var db = CreateDb();
         var workspaceId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        AddWorkspaceMember(db, workspaceId, userId);
         var controller = new ClientActivityController(db,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+            new TestCurrentUser(userId, workspaceId));
 
         var result = await controller.List(workspaceId, Guid.NewGuid(), page, pageSize, CancellationToken.None);
 
@@ -116,8 +148,10 @@ public sealed class ClientActivityControllerTests
         db.ClientActivityEvents.AddRange(older, newerFirst, newerSecond);
         await db.SaveChangesAsync();
 
+        var userId = Guid.NewGuid();
+        AddWorkspaceMember(db, workspaceId, userId);
         var controller = new ClientActivityController(db,
-            new TestCurrentUser(Guid.NewGuid(), workspaceId));
+            new TestCurrentUser(userId, workspaceId));
 
         var firstPageResult = Assert.IsType<OkObjectResult>(await controller.List(
             workspaceId, client.Id, 1, 2, CancellationToken.None));
