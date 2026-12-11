@@ -12,4 +12,5 @@ public sealed class DeliverableVersion
     public string Sha256 { get; set; } = string.Empty;
     public Guid UploadedByUserId { get; set; }
     public DateTime CreatedAtUtc { get; set; }
+    public DateTime? PublishedAtUtc { get; set; }
 }
