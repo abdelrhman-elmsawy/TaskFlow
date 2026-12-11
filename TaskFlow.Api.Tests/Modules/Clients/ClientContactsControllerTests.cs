@@ -58,6 +58,22 @@ public sealed class ClientContactsControllerTests
         Assert.Equal(0, service.Calls);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task List_RejectsUnauthenticatedOrMissingUserWithoutCallingService(bool authenticated, bool includeUserId)
+    {
+        var service = new RecordingContactService();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientContactsController(service,
+            new TestCurrentUser(includeUserId ? Guid.NewGuid() : null, workspaceId, authenticated));
+
+        var result = await controller.List(workspaceId, Guid.NewGuid(), CancellationToken.None);
+
+        Assert.IsType<ForbidResult>(result);
+        Assert.Equal(0, service.Calls);
+    }
+
     [Fact]
     public async Task List_ReturnsNotFoundWhenClientDoesNotExist()
     {

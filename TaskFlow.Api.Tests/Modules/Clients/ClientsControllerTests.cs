@@ -158,6 +158,22 @@ public sealed class ClientsControllerTests
         Assert.Equal(1, service.ArchiveCalls);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task List_RejectsUnauthenticatedOrMissingUserWithoutCallingService(bool authenticated, bool includeUserId)
+    {
+        var service = new RecordingClientService();
+        var workspaceId = Guid.NewGuid();
+        var controller = new ClientsController(service,
+            new TestCurrentUser(includeUserId ? Guid.NewGuid() : null, workspaceId, authenticated));
+
+        var result = await controller.List(workspaceId, null);
+
+        Assert.IsType<ForbidResult>(result.Result);
+        Assert.Equal(0, service.ListCalls);
+    }
+
     [Fact]
     public async Task List_ReturnsForbidWhenWorkspaceClaimDoesNotMatchRoute()
     {
