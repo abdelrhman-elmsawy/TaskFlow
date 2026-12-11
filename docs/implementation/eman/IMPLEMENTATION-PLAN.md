@@ -23,7 +23,7 @@ Before implementing dependent features, verify and integrate the shared runtime 
 
 Do not replace shared foundation files or create another DbContext/Identity store. Any migration must be coordinated with the project lead and validated against the shared SQL Server schema.
 
-## Verified database migration readiness gate (2026-12-11)
+## Workspace and Project data foundation (2026-12-11)\n\nThe first shared-domain implementation is now present on `main`: `Workspace`, `WorkspaceMember`, `Project`, and `ProjectMember`, with SQL Server EF configurations, unique membership constraints, role/status check constraints, restrictive owner/project relationships, and model metadata tests. This is a persistence-model foundation only: service-level membership authorization, invitation lifecycle, project-member subset validation, controllers, migrations, and live SQL Server verification are still pending. The database-level model cannot alone guarantee that a project member also belongs to the owning workspace; that invariant must be enforced transactionally in the service layer.\n\n## Verified database migration readiness gate (2026-12-11)
 
 A fresh recursive inspection of the current `main` tree confirms that **no EF Core migration files or model snapshot are present anywhere in the repository**. In particular, `TaskFlow.Api/Data` currently contains only the configurations, constraint-error helper and `TaskFlowDbContext.cs`; it has no `Migrations` directory. The older scaffold inventory documents migration filenames, but those files are not present in the current Git tree and must not be treated as an applied or available baseline.
 
