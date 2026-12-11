@@ -18,8 +18,12 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? "Server=(localdb)\\mssqllocaldb;Database=TaskFlow;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
 
 builder.Services.AddDbContext<TaskFlowDbContext>(options => options.UseSqlServer(connectionString));
-var privateStorageRoot = builder.Configuration["FileStorage:RootPath"]
-    ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "private-files");
+var configuredPrivateStorageRoot = builder.Configuration["FileStorage:RootPath"];
+var privateStorageRoot = string.IsNullOrWhiteSpace(configuredPrivateStorageRoot)
+    ? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "private-files")
+    : Path.IsPathRooted(configuredPrivateStorageRoot)
+        ? configuredPrivateStorageRoot
+        : Path.Combine(builder.Environment.ContentRootPath, configuredPrivateStorageRoot);
 builder.Services.AddSingleton<IPrivateFileStorage>(_ =>
     new LocalPrivateFileStorage(privateStorageRoot, builder.Environment.WebRootPath));
 builder.Services.AddControllers();
