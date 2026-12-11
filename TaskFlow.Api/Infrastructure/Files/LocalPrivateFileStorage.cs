@@ -45,6 +45,7 @@ public sealed class LocalPrivateFileStorage : IPrivateFileStorage
                 hash.AppendData(buffer, 0, read);
                 await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
             }
+            if (total == 0) throw new InvalidDataException("Empty files are not accepted.");
             await target.FlushAsync(cancellationToken);
             return new StoredPrivateFile(key, total, Convert.ToHexString(hash.GetHashAndReset()));
         }
