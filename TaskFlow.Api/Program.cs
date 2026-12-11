@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using TaskFlow.Api.Data;
+using TaskFlow.Api.Common.Files;
+using TaskFlow.Api.Infrastructure.Files;
 using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Clients.Services;
 using TaskFlow.Api.Modules.Projects.Services;
@@ -15,6 +17,10 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? "Server=(localdb)\\mssqllocaldb;Database=TaskFlow;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
 
 builder.Services.AddDbContext<TaskFlowDbContext>(options => options.UseSqlServer(connectionString));
+var privateStorageRoot = builder.Configuration["FileStorage:RootPath"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "private-files");
+builder.Services.AddSingleton<IPrivateFileStorage>(_ =>
+    new LocalPrivateFileStorage(privateStorageRoot, builder.Environment.WebRootPath));
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
