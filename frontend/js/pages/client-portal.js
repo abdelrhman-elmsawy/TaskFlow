@@ -121,8 +121,10 @@
             const anchor = make("a", "");
             anchor.href = url;
             anchor.download = version.fileName;
+            document.body.append(anchor);
             anchor.click();
-            URL.revokeObjectURL(url);
+            anchor.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
           } catch (error) { item.append(make("p", "error", error.message || "Download failed.")); }
           finally { download.disabled = false; }
         });
