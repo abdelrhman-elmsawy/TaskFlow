@@ -5,6 +5,8 @@ using Microsoft.IdentityModel.Tokens;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.Infrastructure.Identity;
 using TaskFlow.Api.Modules.Clients.Services;
+using TaskFlow.Api.Modules.Projects.Services;
+using TaskFlow.Api.Modules.Workspaces.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +21,8 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IClientContactService, ClientContactService>();
 builder.Services.AddScoped<IClientActivityService, ClientActivityService>();
+builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
 
 var jwt = builder.Configuration.GetSection("Authentication:Jwt");
 var signingKey = jwt["SigningKey"];
