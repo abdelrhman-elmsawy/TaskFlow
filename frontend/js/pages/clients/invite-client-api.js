@@ -29,8 +29,8 @@
     }
     form.innerHTML = '<section class="detail-card"><p>Loading client from TaskFlow…</p></section>';
     try {
-      const [client, projects, existingGrants] = await Promise.all([
-        api.clients.get(id), api.projects.list(), api.clients.projectAccess.list(id)
+      const [client, projects, existingGrants, linkedUsers] = await Promise.all([
+        api.clients.get(id), api.projects.list(), api.clients.projectAccess.list(id), api.clients.users.list(id)
       ]);
       form.innerHTML = `
         <section class="detail-card">
@@ -47,6 +47,16 @@
             <input id="clientInvitationEmail" name="email" type="email" maxlength="254"
               autocomplete="email" value="${esc(client.email)}" required>
           </label>
+          <h3>Linked portal accounts</h3>
+          <div id="linkedClientUsers">
+            ${linkedUsers.length ? linkedUsers.map(user => `
+              <div class="form-field" data-client-user="${esc(user.userId)}">
+                <span><strong>${esc(user.displayName || user.email)}</strong> — ${esc(user.email)}
+                  <small>${user.isActive ? "Active" : "Revoked"} · linked ${esc(new Date(user.linkedAtUtc).toLocaleDateString())}</small>
+                </span>
+                ${user.isActive ? `<button class="button secondary" type="button" data-revoke-client-user="${esc(user.userId)}">Revoke Portal Access</button>` : ""}
+              </div>`).join("") : '<p class="muted">No client accounts have accepted an invitation yet.</p>'}
+          </div>
           <h3>Projects this client can access</h3>
           <p>Select only the projects this client is authorized to see. Access is enforced again by the server on every portal request.</p>
           <div id="clientProjectAccessOptions">
@@ -61,6 +71,25 @@
             <button class="button primary" id="sendClientInvitation" type="submit">Send Invitation</button>
           </div>
         </section>`;
+      form.addEventListener("click", async (event) => {
+        const revokeButton = event.target.closest("[data-revoke-client-user]");
+        if (!revokeButton) return;
+        const userId = revokeButton.dataset.revokeClientUser;
+        if (!window.confirm("Revoke this client's portal access?")) return;
+        revokeButton.disabled = true;
+        try {
+          await api.clients.users.revoke(id, userId);
+          revokeButton.closest("[data-client-user]")?.remove();
+          const status = form.querySelector("#invitationStatus");
+          status.className = "api-state success";
+          status.textContent = "Client portal access revoked.";
+        } catch (error) {
+          revokeButton.disabled = false;
+          const status = form.querySelector("#invitationStatus");
+          status.className = "api-state error";
+          status.textContent = error.message || "Portal access could not be revoked.";
+        }
+      });
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const email = form.elements.email.value.trim();
