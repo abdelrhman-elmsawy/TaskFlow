@@ -32,6 +32,7 @@ public sealed class ChangeRequestService(TaskFlowDbContext db, ICurrentUserServi
         CancellationToken cancellationToken)
     {
         var userId = RequireUser();
+        status = status?.Trim() ?? string.Empty;
         if (status is not ("resolved" or "rejected"))
             throw new ArgumentException("Change request status must be resolved or rejected.", nameof(status));
         var deliverable = await FindDeliverableAsync(workspaceId, deliverableId, cancellationToken);
