@@ -13,7 +13,7 @@ public sealed class DeliverableVersionConfiguration : IEntityTypeConfiguration<D
         {
             table.HasCheckConstraint("CK_DeliverableVersions_VersionNumber", "[VersionNumber] > 0");
             table.HasCheckConstraint("CK_DeliverableVersions_SizeBytes", "[SizeBytes] > 0");
-            table.HasCheckConstraint("CK_DeliverableVersions_Sha256", "LEN([Sha256]) = 64");
+            table.HasCheckConstraint("CK_DeliverableVersions_Sha256", "LEN([Sha256]) = 64 AND [Sha256] NOT LIKE '%[^0-9A-Fa-f]%'");
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.StorageKey).HasMaxLength(300).IsRequired();
