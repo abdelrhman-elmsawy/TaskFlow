@@ -3,17 +3,17 @@
 **Repository:** `abdelrhman-elmsawy/TaskFlow`  
 **Target branch:** `main`  
 **Scope:** Clients, Deliverables, Client Portal  
-**Status:** Partial implementation on `main` — Clients, Contacts and client Activity are implemented with automated tests; Invitations, project access, Deliverables and Client Portal remain pending authoritative team contracts.
+**Status:** Partial implementation on `main` — Clients, Contacts and client Activity are implemented with automated tests. The repository contains architecture/scope documents for Mostafa's Identity, Ahmed's Workspaces/Projects, and Eman's remaining modules, but the corresponding executable backend modules and runtime integrations are not present yet.
 
 ## Current repository and implementation finding
 The repository now contains the ASP.NET Core API, EF Core/SQL Server foundation, tests and frontend adapters. Eman's implemented source currently covers client CRUD, contacts and paginated client activity. These paths have controller/service/model tests and recent GitHub Actions runs on `main` are green.
 
-The implementation is intentionally incomplete beyond that slice. The current source tree does not yet contain Eman Deliverables or Client Portal modules, nor a real invitation/Identity mapping flow or explicit client-project grants. Do not describe those capabilities as implemented, and do not create mock endpoints or substitute identity/storage/email behavior.
+The implementation is intentionally incomplete beyond that slice. The current source tree does not yet contain Eman Deliverables or Client Portal modules, nor a real invitation/Identity mapping flow or explicit client-project grants. A repository-wide source-tree check also found no Workspace/WorkspaceMember/Project/ProjectMember backend entities, invitation services, email/storage adapters, or EF migration files; those concepts are described in backend specification documents only. Do not describe those capabilities as implemented, and do not create mock endpoints or substitute identity/storage/email behavior.
 
 The existing workspace guard in the current client/activity paths compares the authenticated user's workspace claim to the route workspace. This is not a substitute for authoritative workspace membership or project-level authorization. Keep that limitation visible until Ahmed's membership/permission contracts are integrated.
 
 ## Required foundation handoff
-Before implementing dependent features, verify and integrate the team-approved shared contracts. Verify, at minimum:
+Before implementing dependent features, verify and integrate the shared runtime implementations. The repository has written architecture and execution specifications, but proposed endpoints and ownership notes in those documents are not themselves executable contracts. Verify, at minimum:
 - `TaskFlow.Api` project and target framework (`net10.0`).
 - `Program.cs`, middleware order, DI registrations, authentication/session strategy.
 - `Data/TaskFlowDbContext.cs`, `ApplicationUser : IdentityUser<Guid>`, Identity configuration, and current migrations.
