@@ -30,14 +30,19 @@ public sealed class ClientInvitationService(
         var normalizedEmail = NormalizeEmail(emailAddress);
         var existingUser = await db.Users.SingleOrDefaultAsync(
             x => x.NormalizedEmail == normalizedEmail, cancellationToken);
-        if (existingUser is not null && await db.ClientUsers.AnyAsync(
-            x => x.ClientId == clientId && x.UserId == existingUser.Id && x.IsActive, cancellationToken))
+        var existingMapping = existingUser is null ? null : await db.ClientUsers.SingleOrDefaultAsync(
+            x => x.ClientId == clientId && x.UserId == existingUser.Id, cancellationToken);
+        if (existingMapping?.IsActive == true)
             throw new InvalidOperationException("This user already has active access to the client.");
 
         var invitation = await db.ClientInvitations.SingleOrDefaultAsync(
             x => x.ClientId == clientId && x.NormalizedEmail == normalizedEmail, cancellationToken);
         if (invitation?.AcceptedAtUtc is not null)
-            throw new InvalidOperationException("This invitation has already been accepted.");
+        {
+            if (existingMapping is null || existingMapping.IsActive)
+                throw new InvalidOperationException("This invitation has already been accepted.");
+            invitation.AcceptedAtUtc = null;
+        }
 
         var token = CreateToken();
         var now = DateTime.UtcNow;
