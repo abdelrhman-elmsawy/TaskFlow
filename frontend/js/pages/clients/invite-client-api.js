@@ -8,6 +8,21 @@
   const back = () => id ? "details.html?id=" + encodeURIComponent(id) : "index.html";
 
   async function init() {
+    const baseUrl = document.querySelector('meta[name="taskflow-api-base-url"]')?.content?.trim()
+      || window.TASKFLOW_API_BASE_URL;
+    const identity = window.TaskFlowIdentity;
+    const workspace = window.TaskFlowWorkspace;
+    if (baseUrl && typeof identity?.getAccessToken === "function" &&
+        typeof workspace?.getActiveWorkspaceId === "function") {
+      api.configure({
+        baseUrl,
+        getAccessToken: () => identity.getAccessToken(),
+        getWorkspaceId: () => workspace.getActiveWorkspaceId()
+      });
+    } else {
+      form.innerHTML = '<section class="detail-card"><h2>Sign-in integration is not configured</h2><p class="api-state error">The application must connect the real Identity session and active Workspace before sending invitations.</p><a class="button secondary" href="index.html">Back to Clients</a></section>';
+      return;
+    }
     if (!id) {
       form.innerHTML = '<section class="detail-card"><h2>Client ID is missing</h2><a class="button secondary" href="index.html">Back to Clients</a></section>';
       return;
