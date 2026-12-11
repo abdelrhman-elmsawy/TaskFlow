@@ -57,10 +57,10 @@ The backend endpoint coverage below was checked against the current controllers/
 
 | # | Screen | Backend/API evidence | State | Remaining gate |
 |---:|---|---|---|---|
-| 01 | Clients list | GET clients, archive/restore; existing API adapter | Connected | Active WorkspaceMember check added; role-specific permissions still need review |
-| 02 | Add client | POST clients; existing API adapter | Connected | Review role-specific permissions |
+| 01 | Clients list | GET clients, archive/restore; existing API adapter | Connected | Shared session provider and role-specific permission review |
+| 02 | Add client | POST clients; existing API adapter | Connected | Shared session provider and role-specific permission review |
 | 03 | Client details | GET client, contacts, paginated activity | Connected | Same authorization upgrade |
-| 04 | Edit client | GET/update/archive/restore | Connected | Same authorization upgrade |
+| 04 | Edit client | GET/update/archive/restore | Connected | Shared session provider and role-specific permission review |
 | 05 | Invite client | Create/revoke invitation, accept/decline token, list/revoke ClientUser mapping; select/revoke project grants | UI wired | Configure SMTP/API base URL and real Identity/Workspace providers |
 | 06 | Client portal dashboard | List linked clients, projects, deliverables, versions, activity and review | UI wired | Configure API base URL and TaskFlowIdentity access-token provider |
 | 07 | Client project overview | GET granted project summary | UI wired through project list | Add richer project detail and milestone projection |
@@ -159,7 +159,6 @@ These are planning paths only; align them with the actual project structure befo
 - [x] Connect the Client Portal dashboard to linked-client/project lists, published deliverables, version downloads, client reviews and safe activity feed.
 - [ ] Complete Identity registration/login/session integration with Mostafa; invitation acceptance currently requires an existing verified Identity account and the shared token provider.
 - [ ] Configure production SMTP (Email:Smtp settings and Email:ClientInvitationBaseUrl), API base URL meta values, TaskFlowIdentity.getAccessToken, TaskFlowWorkspace.getActiveWorkspaceId, and private file storage root; define retention/backup and malware-scanning operations.
-- [ ] Implement client-visible milestones only after Ahd approves the projection; do not expose internal tasks or notes.
 - [ ] Add EF Core migrations only after the project lead/Mostafa confirms the canonical Identity baseline and migration ownership; apply to disposable SQL Server and verify rollback.
 - [ ] Build internal Deliverables management screens and client-facing Change Request list/details screens; add client-visible milestones only after Ahd approval.
 - [ ] Run live SQL Server integration tests, cross-tenant security tests and end-to-end frontend acceptance for all 16 screens.
