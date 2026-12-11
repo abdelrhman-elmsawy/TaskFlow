@@ -59,7 +59,10 @@ public sealed class ClientPortalController(IClientPortalService portal) : Contro
         try
         {
             var result = await portal.DownloadVersionAsync(clientId, projectId, deliverableId, versionId, cancellationToken);
-            return result is null ? NotFound() : File(result.Content, result.ContentType, result.FileName);
+            if (result is null) return NotFound();
+            Response.Headers["Cache-Control"] = "private, no-store";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return File(result.Content, result.ContentType, result.FileName);
         }
         catch (UnauthorizedAccessException) { return Forbid(); }
     }
