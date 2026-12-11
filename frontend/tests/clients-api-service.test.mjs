@@ -224,3 +224,55 @@ test("client list pagination identifies page buttons and the current page access
   assert.match(page, /setAttribute\("aria-current", "page"\)/);
   assert.match(page, /setAttribute\("aria-label", `Go to page \$\{pages\}`\)/);
 });
+
+test("all client, contact, archive, restore, and activity adapter operations use their real HTTP contracts", async () => {
+  const calls = [];
+  const api = loadAdapter(async (url, options) => {
+    calls.push({ url, options });
+    const status = options.method === "DELETE" ? 204 : 200;
+    return {
+      status,
+      ok: true,
+      headers: { get: () => status === 204 ? "" : "application/json" },
+      json: async () => ({ ok: true }),
+      text: async () => ""
+    };
+  });
+  api.configure({
+    baseUrl: "https://api.example.test",
+    getAccessToken: () => "access-token",
+    getWorkspaceId: () => workspaceId
+  });
+
+  await api.clients.get("client/one");
+  await api.clients.update("client/one", { name: "Updated" });
+  await api.clients.archive("client/one");
+  await api.clients.restore("client/one");
+  await api.clients.contacts.list("client/one");
+  await api.clients.contacts.create("client/one", { name: "Contact" });
+  await api.clients.contacts.update("client/one", "contact/one", { name: "Changed" });
+  const removed = await api.clients.contacts.remove("client/one", "contact/one");
+  await api.clients.activity("client/one", { page: 3, pageSize: 7 });
+
+  assert.equal(removed, null);
+  assert.deepEqual(calls.map(({ options }) => options.method),
+    ["GET", "PUT", "POST", "POST", "GET", "POST", "PUT", "DELETE", "GET"]);
+  assert.deepEqual(calls.map(({ url }) => url), [
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/archive`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/restore`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/contacts`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/contacts`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/contacts/contact%2Fone`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/contacts/contact%2Fone`,
+    `https://api.example.test/api/v1/workspaces/${workspaceId}/clients/client%2Fone/activity?page=3&pageSize=7`
+  ]);
+  for (const { options } of calls) {
+    assert.equal(options.headers.Authorization, "Bearer access-token");
+  }
+  assert.deepEqual(JSON.parse(calls[1].options.body), { name: "Updated" });
+  assert.deepEqual(JSON.parse(calls[5].options.body), { name: "Contact" });
+  assert.deepEqual(JSON.parse(calls[6].options.body), { name: "Changed" });
+});
+
