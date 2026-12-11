@@ -29,7 +29,9 @@
     }
     form.innerHTML = '<section class="detail-card"><p>Loading client from TaskFlow…</p></section>';
     try {
-      const client = await api.clients.get(id);
+      const [client, projects, existingGrants] = await Promise.all([
+        api.clients.get(id), api.projects.list(), api.clients.projectAccess.list(id)
+      ]);
       form.innerHTML = `
         <section class="detail-card">
           <h2>Client</h2>
@@ -45,6 +47,14 @@
             <input id="clientInvitationEmail" name="email" type="email" maxlength="254"
               autocomplete="email" value="${esc(client.email)}" required>
           </label>
+          <h3>Projects this client can access</h3>
+          <p>Select only the projects this client is authorized to see. Access is enforced again by the server on every portal request.</p>
+          <div id="clientProjectAccessOptions">
+            ${projects.length ? projects.map(project => {
+              const active = existingGrants.some(grant => grant.projectId === project.id && grant.isActive);
+              return `<label class="form-field"><span><input type="checkbox" name="projectIds" value="${esc(project.id)}" ${active ? "checked" : ""}> ${esc(project.name)}</span></label>`;
+            }).join("") : '<p class="muted">No active projects are available in this workspace.</p>'}
+          </div>
           <p id="invitationStatus" class="api-state" role="status" aria-live="polite"></p>
           <div class="form-actions">
             <a class="button secondary" href="${back()}">Back to Client</a>
@@ -62,12 +72,23 @@
         }
         button.disabled = true;
         status.className = "api-state";
-        status.textContent = "Sending invitation…";
+        status.textContent = "Saving project access and sending invitation…";
         try {
+          const selected = new Set(Array.from(form.querySelectorAll('input[name="projectIds"]:checked'))
+            .map(input => input.value));
+          for (const project of projects) {
+            const grant = existingGrants.find(item => item.projectId === project.id);
+            if (selected.has(project.id) && !grant?.isActive) {
+              await api.clients.projectAccess.grant(id, project.id);
+            } else if (!selected.has(project.id) && grant?.isActive) {
+              await api.clients.projectAccess.revoke(id, project.id);
+            }
+          }
           const invitation = await api.clients.invitations.create(id, email);
           status.className = "api-state success";
           status.textContent = "Invitation email sent to " + invitation.email +
-            ". It expires on " + new Date(invitation.expiresAtUtc).toLocaleString() + ".";
+            ". " + selected.size + " project(s) shared. It expires on " +
+            new Date(invitation.expiresAtUtc).toLocaleString() + ".";
           button.textContent = "Invitation Sent";
         } catch (error) {
           status.className = "api-state error";
