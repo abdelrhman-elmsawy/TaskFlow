@@ -4,6 +4,8 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="robots" content="noindex" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="taskflow-api-base-url" content="" />
 
         <title>Client Invitation — TaskFlow</title>
 
@@ -84,7 +86,7 @@
                         <h1 class="tf-auth__title">You&rsquo;re Invited as a Client!</h1>
 
                         <p class="tf-auth__subtitle">
-                            <span data-field="organizationName">Globiq Team</span> has invited you to collaborate as a client. Invitation email: <strong data-field="invitedEmail">Loading…</strong>.
+                            <span data-field="organizationName">TaskFlow team</span> has invited you to collaborate as a client. Invitation email: <strong data-field="invitedEmail">Loading…</strong>.
                         </p>
                     </header>
 
@@ -98,8 +100,8 @@
                             </span>
 
                             <div class="tf-invite-card__titles">
-                                <h2 class="tf-invite-card__title" id="invite-project-name" data-field="projectName">Globiq Project</h2>
-                                <p class="tf-invite-card__summary" data-field="projectSummary">Trade Document Agent &ndash; MVP</p>
+                                <h2 class="tf-invite-card__title" id="invite-project-name" data-field="projectName">Shared client portal</h2>
+                                <p class="tf-invite-card__summary" data-field="projectSummary">Only projects explicitly shared with this client will be visible.</p>
                             </div>
 
                             <dl class="tf-invite-card__stats">
@@ -113,7 +115,7 @@
                                         </svg>
                                         <span class="tf-visually-hidden">Team</span>
                                     </dt>
-                                    <dd>Team: <strong data-field="teamName">Globiq</strong></dd>
+                                    <dd>Team: <strong data-field="teamName">TaskFlow</strong></dd>
                                 </div>
 
                                 <div class="tf-invite-card__duration">
@@ -127,7 +129,7 @@
                                     </dt>
                                     <dd>
                                         <span class="tf-invite-card__muted">Project Duration</span>
-                                        <strong data-field="duration">Nov 10, 2026 &ndash; Jan 31, 2027</strong>
+                                        <strong data-field="duration">Seven-day invitation</strong>
                                     </dd>
                                 </div>
                             </dl>
@@ -167,7 +169,7 @@
                                 </svg>
                             </span>
 
-                            <span class="tf-access-tile__text">Communicate<br />with the Team</span>
+                            <span class="tf-access-tile__text">Review Published<br />Deliverables</span>
                         </li>
 
                         <li class="tf-access-tile">
@@ -177,7 +179,7 @@
                                 </svg>
                             </span>
 
-                            <span class="tf-access-tile__text">Track Milestones<br />&amp; Updates</span>
+                            <span class="tf-access-tile__text">View Shared<br />Project Activity</span>
                         </li>
                     </ul>
 
@@ -242,6 +244,7 @@
             </main>
         </div>
 
+        <script src="../../js/services/api/clients-service.js"></script>
         <script type="module" src="../../js/pages/auth/client-invitation.js"></script>
     </body>
 </html>
