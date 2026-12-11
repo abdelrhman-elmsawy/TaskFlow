@@ -113,11 +113,14 @@
     host.textContent = "Loading versions…";
     const versions = await api.clients.deliverables.versions(deliverableId);
     host.innerHTML = `
-      <section class="deliverable-version">
-        <h4>Upload a new version</h4>
-        <input type="file" data-version-file accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.zip">
-        <button class="button primary" type="button" data-upload-version="${esc(deliverableId)}">Upload Version</button>
-      </section>
+      ${["draft", "changes-requested", "rejected"].includes(
+        card.querySelector(".deliverable-status")?.textContent?.trim())
+        ? `<section class="deliverable-version">
+            <h4>Upload a new version</h4>
+            <input type="file" data-version-file accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.pptx,.zip,.txt">
+            <button class="button primary" type="button" data-upload-version="${esc(deliverableId)}">Upload Version</button>
+          </section>`
+        : '<p class="deliverable-muted">Version uploads are disabled while this deliverable is submitted or published.</p>'}
       <h4>Version history</h4>
       ${versions.length ? versions.map(version => `
         <div class="deliverable-version">
