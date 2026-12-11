@@ -22,12 +22,44 @@
           <p>${esc(client.company)}</p>
           <p>${esc(client.email)}</p>
         </section>
-        <section class="detail-card" role="status" aria-live="polite">
-          <h2>Client invitations are not connected yet</h2>
-          <p>This page does not send invitations or grant project access. The backend invitation endpoint, identity mapping, email delivery, and approved project-access contract must be integrated before this action can be performed.</p>
-          <p>No invitation has been created or sent.</p>
-          <a class="button secondary" href="${back()}">Back to Client</a>
+        <section class="detail-card">
+          <h2>Send a secure client invitation</h2>
+          <p>The invitation is single-use, expires after seven days, and can only be accepted by an account with the same verified email address.</p>
+          <label class="form-field">
+            <span>Recipient email</span>
+            <input id="clientInvitationEmail" name="email" type="email" maxlength="254"
+              autocomplete="email" value="${esc(client.email)}" required>
+          </label>
+          <p id="invitationStatus" class="api-state" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <a class="button secondary" href="${back()}">Back to Client</a>
+            <button class="button primary" id="sendClientInvitation" type="submit">Send Invitation</button>
+          </div>
         </section>`;
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = form.elements.email.value.trim();
+        const button = form.querySelector("#sendClientInvitation");
+        const status = form.querySelector("#invitationStatus");
+        if (!form.elements.email.checkValidity()) {
+          form.elements.email.reportValidity();
+          return;
+        }
+        button.disabled = true;
+        status.className = "api-state";
+        status.textContent = "Sending invitation…";
+        try {
+          const invitation = await api.clients.invitations.create(id, email);
+          status.className = "api-state success";
+          status.textContent = "Invitation email sent to " + invitation.email +
+            ". It expires on " + new Date(invitation.expiresAtUtc).toLocaleString() + ".";
+          button.textContent = "Invitation Sent";
+        } catch (error) {
+          status.className = "api-state error";
+          status.textContent = error.message || "The invitation could not be sent.";
+          button.disabled = false;
+        }
+      });
     } catch (error) {
       form.innerHTML = `<section class="detail-card"><h2>Client could not be loaded</h2><p class="api-state error">${esc(error.message || "The server could not load this client.")}</p><a class="button secondary" href="index.html">Back to Clients</a></section>`;
     }
